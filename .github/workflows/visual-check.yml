@@ -52,6 +52,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: "1"
           GALLIUM_DRIVER: llvmpipe
         run: |
+          rm -f shots/*.png
           mkdir -p shots
           xvfb-run -a -s "-screen 0 720x1280x24" \
             godot --path . --rendering-driver opengl3 --resolution 720x1280 --quit-after 3000 \
@@ -75,7 +76,7 @@ jobs:
         run: |
           git config user.name "Arena CI"
           git config user.email "ci@arena.ai"
-          git add shots
+          git add -A shots
           if git diff --cached --quiet; then
             echo "нет новых скриншотов"
           else

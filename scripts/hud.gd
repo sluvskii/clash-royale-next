@@ -22,6 +22,7 @@ var elixir_bar: ProgressBar
 var elixir_label: Label
 var next_label: Label
 var hint_label: Label
+var hint_pill: PanelContainer
 var card_buttons: Array = []
 var card_art: Array = []
 var card_cost_labels: Array = []
@@ -158,13 +159,21 @@ func _build_top() -> void:
 		pr.add_child(c)
 		player_crowns.append(c)
 
-	# подсказка
-	hint_label = _label("", 22, GOLD, 8)
-	hint_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	hint_label.offset_top = -358
-	hint_label.offset_bottom = -318
+	# подсказка: пилюля по центру под верхней панелью
+	hint_pill = PanelContainer.new()
+	hint_pill.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	hint_pill.offset_left = 150
+	hint_pill.offset_right = -150
+	hint_pill.offset_top = 104
+	hint_pill.offset_bottom = 152
+	hint_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint_pill.add_theme_stylebox_override("panel", _sb(Color(0.05, 0.06, 0.12, 0.82), 24, 2, Color(0.99, 0.80, 0.30, 0.55), 6))
+	hint_pill.visible = false
+	game_root.add_child(hint_pill)
+	hint_label = _label("", 21, GOLD, 7)
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	game_root.add_child(hint_label)
+	hint_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hint_pill.add_child(hint_label)
 
 # ================================================================== низ
 
@@ -525,6 +534,8 @@ func set_crowns(player: int, enemy: int) -> void:
 
 func set_hint(text: String) -> void:
 	hint_label.text = text
+	if hint_pill != null:
+		hint_pill.visible = text != ""
 
 func show_menu() -> void:
 	menu_root.visible = true

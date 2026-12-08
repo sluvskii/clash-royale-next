@@ -19,7 +19,7 @@ func build_body(visual: String, scale_mul: float, bar_w: float, card_color: Colo
 	var total := scale_mul * 1.45
 	body_root.scale = Vector3.ONE * total
 	bob_base = 0.0
-	var accent: Color = team_color.lerp(card_color, 0.5)
+	var accent: Color = team_color.lerp(card_color, 0.18)
 	match visual:
 		"archer": _archer(accent)
 		"goblin": _goblin()
@@ -84,8 +84,8 @@ func _archer(accent: Color) -> void:
 	_torso(accent, 0.46)
 	_head(Color(0.99, 0.82, 0.68), 0.24)
 	# капюшон
-	Build.cone(attack_root, 0.3, 0.5, Vector3(0, 1.46, -0.02), Color(0.20, 0.52, 0.34))
-	Build.cone(attack_root, 0.16, 0.3, Vector3(0, 1.72, -0.06), Color(0.24, 0.60, 0.38))
+	Build.cone(attack_root, 0.27, 0.42, Vector3(0, 1.52, -0.03), Color(0.16, 0.44, 0.29))
+	Build.cone(attack_root, 0.14, 0.26, Vector3(0, 1.74, -0.07), Color(0.20, 0.52, 0.33))
 	_shoulders(accent, 0.13)
 	# лук
 	Build.box(attack_root, Vector3(0.05, 0.72, 0.06), Vector3(0.38, 1.02, 0.12), WOOD, Vector3(0, 0, -18))
@@ -95,7 +95,7 @@ func _archer(accent: Color) -> void:
 	Build.box(attack_root, Vector3(0.03, 0.26, 0.03), Vector3(-0.26, 1.3, -0.3), Color(0.95, 0.3, 0.28))
 
 func _goblin() -> void:
-	var skin := Color(0.52, 0.86, 0.34)
+	var skin := Color(0.38, 0.70, 0.22)
 	_legs(Color(0.28, 0.24, 0.20))
 	Build.capsule(attack_root, 0.28, 0.6, Vector3(0, 0.62, 0), Color(0.55, 0.32, 0.18))
 	Build.sphere(attack_root, 0.27, Vector3(0, 1.1, 0.02), skin)

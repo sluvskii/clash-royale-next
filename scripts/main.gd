@@ -606,15 +606,21 @@ func _debug_capture() -> void:
 	await _save_shot("02_battle")
 	elixir[PLAYER] = 10.0
 	_play_card(PLAYER, 0, Vector3(-4.6, 0, 3.2))
-	_play_card(PLAYER, 2, Vector3(4.2, 0, 4.0))
-	await get_tree().create_timer(3.4).timeout
+	_play_card(PLAYER, 2, Vector3(4.2, 0, 4.2))
+	await get_tree().create_timer(3.2).timeout
 	await _save_shot("03_battle")
 	elixir[PLAYER] = 10.0
+	_on_card_selected(0)
+	await get_tree().create_timer(0.5).timeout
+	await _save_shot("04_deploy")
+	_on_card_selected(-1)
 	_cast_spell(PLAYER, CardDB.get_card("fireball"), Vector3(0, 0, -8.4))
 	await get_tree().create_timer(0.45).timeout
-	await _save_shot("04_spell")
-	await get_tree().create_timer(4.0).timeout
-	await _save_shot("05_late")
+	await _save_shot("05_spell")
+	await get_tree().create_timer(2.0).timeout
+	hud.show_end(true, 2)
+	await get_tree().create_timer(0.8).timeout
+	await _save_shot("06_end")
 	await get_tree().create_timer(0.2).timeout
 	get_tree().quit()
 

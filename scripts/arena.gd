@@ -24,8 +24,8 @@ func _build_ground() -> void:
 shader_type spatial;
 render_mode cull_back, diffuse_burley;
 
-uniform vec3 color_a : source_color = vec3(0.165, 0.415, 0.205);
-uniform vec3 color_b : source_color = vec3(0.19, 0.465, 0.235);
+uniform vec3 color_a : source_color = vec3(0.145, 0.355, 0.175);
+uniform vec3 color_b : source_color = vec3(0.165, 0.395, 0.20);
 uniform float cell = 2.0;
 
 varying vec3 wpos;
@@ -38,7 +38,10 @@ void fragment() {
 	float c = mod(floor(wpos.x / cell) + floor(wpos.z / cell), 2.0);
 	vec3 base = mix(color_a, color_b, c);
 	float v = sin(wpos.x * 3.1) * sin(wpos.z * 2.7);
-	base += v * 0.008;
+	base += v * 0.006;
+	// мягкая виньетка к краям арены
+	float edge = smoothstep(8.0, 13.5, length(vec2(wpos.x * 0.95, wpos.z * 0.62)));
+	base = mix(base, base * 0.72, edge);
 	ALBEDO = base;
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.15;
@@ -128,8 +131,8 @@ func _build_bridges() -> void:
 		Build.box(self, Vector3(0.5, 0.3, 0.04), Vector3(x - 1.62, 0.95, -RIVER - 0.4), Color(0.95, 0.80, 0.25))
 
 func _build_walls() -> void:
-	var stone := Color(0.44, 0.47, 0.55)
-	var dark := Color(0.26, 0.29, 0.36)
+	var stone := Color(0.40, 0.40, 0.45)
+	var dark := Color(0.22, 0.23, 0.28)
 	# боковые стены
 	for side in [-1.0, 1.0]:
 		var x: float = float(side) * (HALF_W + 0.8)
