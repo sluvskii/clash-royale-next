@@ -22,7 +22,7 @@ func build_body(visual: String, scale_mul: float, bar_w: float, card_color: Colo
 	# кольцо команды — сразу видно, чей юнит
 	var ring_mat := Build.mat_flat(team_color)
 	ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	ring_mat.albedo_color = Color(team_color.r, team_color.g, team_color.b, 0.30)
+	ring_mat.albedo_color = Color(team_color.r, team_color.g, team_color.b, 0.48)
 	var ring := Build.cylinder_m(self, 0.46 * total, 0.46 * total, 0.03, Vector3(0, 0.035, 0), ring_mat, Vector3.ZERO, 18)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bob_base = 0.0

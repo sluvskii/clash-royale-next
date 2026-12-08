@@ -88,6 +88,13 @@ func _build_world() -> void:
 	fill.light_color = Color(0.42, 0.60, 1.0)
 	add_child(fill)
 
+	# мягкий фронтальный свет со стороны камеры — чтобы тёмные фасады читались
+	var front := DirectionalLight3D.new()
+	front.rotation_degrees = Vector3(-24, 12, 0)
+	front.light_energy = 0.42
+	front.light_color = Color(1.0, 0.92, 0.80)
+	add_child(front)
+
 	camera = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = 35.0
@@ -452,13 +459,15 @@ func on_combatant_damaged(c) -> void:
 		pass
 
 func on_combatant_died(c) -> void:
-	if int(c.team) == ENEMY:
-		crowns[PLAYER] += 1
-	else:
-		crowns[ENEMY] += 1
-	hud.set_crowns(crowns[PLAYER], crowns[ENEMY])
+	var was_building := bool(c.is_building)
+	if was_building:
+		# корона только за башню
+		if int(c.team) == ENEMY:
+			crowns[PLAYER] += 1
+		else:
+			crowns[ENEMY] += 1
 	if fx != null:
-		if c.is_building:
+		if was_building:
 			fx.tower_explosion(c.global_position + Vector3(0, 1.6, 0), c.team_color)
 		else:
 			fx.death_burst(c.global_position + Vector3(0, 0.5, 0), c.team_color, false)
@@ -468,6 +477,8 @@ func on_combatant_died(c) -> void:
 		hud.set_crowns(crowns[PLAYER], crowns[ENEMY])
 		_announce_finish(won)
 		return
+	if was_building:
+		hud.set_crowns(crowns[PLAYER], crowns[ENEMY])
 	combatants.erase(c)
 
 func _announce_finish(won: bool) -> void:
