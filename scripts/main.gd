@@ -48,6 +48,8 @@ func _ready() -> void:
 	hud.card_selected.connect(_on_card_selected)
 	_build_deploy_zone()
 	hud.show_menu()
+	if OS.get_environment("CROWN_SHOTS") != "":
+		_debug_capture()
 
 # ================================================================== мир
 
@@ -588,3 +590,38 @@ func _weakest_player_tower(lane_x: float):
 			best_hp = score
 			best = t
 	return best
+
+# ================================================================== автоскриншоты (CI)
+
+func _debug_capture() -> void:
+	await get_tree().create_timer(0.9).timeout
+	await _save_shot("01_menu")
+	_start_match()
+	await get_tree().create_timer(0.8).timeout
+	elixir[PLAYER] = 10.0
+	elixir[ENEMY] = 10.0
+	_play_card(PLAYER, 0, Vector3(-4.6, 0, 6.4))
+	_play_card(PLAYER, 1, Vector3(4.6, 0, 6.4))
+	await get_tree().create_timer(2.6).timeout
+	await _save_shot("02_battle")
+	elixir[PLAYER] = 10.0
+	_play_card(PLAYER, 0, Vector3(-4.6, 0, 3.2))
+	_play_card(PLAYER, 2, Vector3(4.2, 0, 4.0))
+	await get_tree().create_timer(3.4).timeout
+	await _save_shot("03_battle")
+	elixir[PLAYER] = 10.0
+	_cast_spell(PLAYER, CardDB.get_card("fireball"), Vector3(0, 0, -8.4))
+	await get_tree().create_timer(0.45).timeout
+	await _save_shot("04_spell")
+	await get_tree().create_timer(4.0).timeout
+	await _save_shot("05_late")
+	await get_tree().create_timer(0.2).timeout
+	get_tree().quit()
+
+func _save_shot(shot_name: String) -> void:
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	var dir := ProjectSettings.globalize_path("res://shots")
+	DirAccess.make_dir_recursive_absolute(dir)
+	var err := img.save_png(dir.path_join(shot_name + ".png"))
+	print("SHOT ", shot_name, " err=", err)

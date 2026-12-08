@@ -1,0 +1,62 @@
+name: Visual check
+
+on:
+  push:
+    branches: ["arena/**"]
+    paths-ignore:
+      - "shots/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.3-stable"
+
+jobs:
+  shots:
+    name: Render screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system libs
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq unzip xvfb libgl1 libgl1-mesa-dri mesa-utils \
+            libxcursor1 libxinerama1 libxrandr2 libxi6 libasound2t64 libfontconfig1
+
+      - name: Install Godot ${{ env.GODOT_VERSION }}
+        run: |
+          set -e
+          curl -sL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+          chmod +x /usr/local/bin/godot
+          godot --version
+
+      - name: Render
+        env:
+          CROWN_SHOTS: "1"
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          mkdir -p shots
+          xvfb-run -a -s "-screen 0 720x1280x24" \
+            godot --path . --rendering-driver opengl3 --resolution 720x1280 --quit-after 3000 \
+            > render.log 2>&1 || true
+          tail -n 40 render.log
+          ls -la shots
+
+      - name: Commit screenshots
+        run: |
+          git config user.name "Arena CI"
+          git config user.email "ci@arena.ai"
+          git add shots
+          if git diff --cached --quiet; then
+            echo "нет новых скриншотов"
+          else
+            git commit -m "chore: скриншоты сборки [skip ci]"
+            git push
+          fi
