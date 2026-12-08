@@ -36,6 +36,9 @@ jobs:
           chmod +x /usr/local/bin/godot
           godot --version
 
+      - name: Import project
+        run: godot --headless --path . --import 2>&1 | tail -n 20
+
       - name: Render
         env:
           GH_TOKEN: ${{ github.token }}
