@@ -10,12 +10,12 @@
 
 ## Как поиграть (без компьютера)
 
-1. Открой вкладку **Actions** в этом репозитории.
-2. Слева выбери **Build iOS IPA** → последний успешный запуск.
-3. Внизу страницы запуска скачай артефакт **`CrownRush-unsigned-ipa`** (это zip → внутри `CrownRush.ipa`).
-4. В **AltStore** на iPhone: `My Apps` → `+` (слева сверху) → выбери скачанный `.ipa`
+1. Открой вкладку **Releases** — там лежит готовый `CrownRush.ipa` (самый свежий билд).
+   Прямая ссылка: `https://github.com/sluvskii/clash-royale-next/releases` — тапни `.ipa`, Safari скачает файл.
+2. Если Releases пусты — вкладка **Actions**, workflow **Build iOS IPA**, артефакт `CrownRush-unsigned-ipa` (zip, внутри `.ipa`).
+3. В **AltStore** на iPhone: `My Apps` → `+` (слева сверху) → выбери скачанный `.ipa`
    (файл можно положить в «Файлы» через Safari или отправить себе в Telegram/почту).
-5. AltStore подпишет приложение твоим Apple ID и установит.
+4. AltStore подпишет приложение твоим Apple ID и установит.
 
 > Подпись бесплатным Apple ID живёт 7 дней — AltStore обновляет её автоматически,
 > пока iPhone в одной сети с AltServer. Платный аккаунт разработчика не нужен.
