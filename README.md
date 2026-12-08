@@ -6,6 +6,10 @@
 
 ![иконка](assets/icon_1024.png)
 
+| Бой | Выбор карты | Финал |
+|---|---|---|
+| ![бой](shots_phone/03_battle.png) | ![деплой](shots_phone/04_deploy.png) | ![финал](shots_phone/06_end.png) |
+
 ---
 
 ## Как поиграть (без компьютера)
