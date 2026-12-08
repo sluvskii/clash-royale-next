@@ -473,8 +473,8 @@ func _announce_finish(won: bool) -> void:
 		fx.flash(Color(1.0, 0.85, 0.4) if won else Color(0.5, 0.3, 0.9), 0.3, 0.5)
 
 func _finish_by_time() -> void:
-	var mine := crowns[PLAYER]
-	var theirs := crowns[ENEMY]
+	var mine: int = crowns[PLAYER]
+	var theirs: int = crowns[ENEMY]
 	var draw := false
 	if mine == theirs:
 		var my_hp := _tower_hp(PLAYER)
