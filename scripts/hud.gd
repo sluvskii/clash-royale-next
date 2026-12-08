@@ -160,9 +160,9 @@ func _build_top() -> void:
 
 	# подсказка
 	hint_label = _label("", 22, GOLD, 8)
-	hint_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	hint_label.offset_top = 104
-	hint_label.offset_bottom = 140
+	hint_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	hint_label.offset_top = -358
+	hint_label.offset_bottom = -318
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	game_root.add_child(hint_label)
 
@@ -288,7 +288,7 @@ func _make_card(index: int) -> Button:
 	var locked := Panel.new()
 	locked.set_anchors_preset(Control.PRESET_FULL_RECT)
 	locked.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var lock_sb := _sb(Color(0.03, 0.04, 0.08, 0.55), 16, 0, Color(0, 0, 0, 0), 0)
+	var lock_sb := _sb(Color(0.03, 0.04, 0.08, 0.32), 16, 0, Color(0, 0, 0, 0), 0)
 	locked.add_theme_stylebox_override("panel", lock_sb)
 	locked.visible = false
 	b.add_child(locked)
@@ -509,7 +509,7 @@ func set_card_states(costs: Array, elixir: float) -> void:
 		var affordable := float(costs[i]) <= elixir
 		var locked: Panel = card_buttons[i].get_meta("locked")
 		locked.visible = not affordable
-		card_buttons[i].modulate = Color(1, 1, 1, 1) if affordable else Color(0.72, 0.70, 0.85, 1)
+		card_buttons[i].modulate = Color(1, 1, 1, 1) if affordable else Color(0.80, 0.78, 0.92, 1)
 
 func set_timer(seconds: float) -> void:
 	var s := int(ceil(maxf(seconds, 0.0)))

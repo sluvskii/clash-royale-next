@@ -24,8 +24,8 @@ func _build_ground() -> void:
 shader_type spatial;
 render_mode cull_back, diffuse_burley;
 
-uniform vec3 color_a : source_color = vec3(0.115, 0.30, 0.145);
-uniform vec3 color_b : source_color = vec3(0.135, 0.34, 0.165);
+uniform vec3 color_a : source_color = vec3(0.165, 0.415, 0.205);
+uniform vec3 color_b : source_color = vec3(0.19, 0.465, 0.235);
 uniform float cell = 2.0;
 
 varying vec3 wpos;
@@ -58,8 +58,8 @@ void fragment() {
 	add_child(mi)
 
 	# Тёмная платформа под всей ареной — вместо "неба" по краям кадра
-	Build.box(self, Vector3(76.0, 2.0, 76.0), Vector3(0, -1.05, 0), Color(0.045, 0.075, 0.085), Vector3.ZERO, 1.0)
-	Build.box(self, Vector3(HALF_W * 2.0 + 4.2, 0.7, HALF_L * 2.0 + 4.2), Vector3(0, -0.3, 0), Color(0.075, 0.145, 0.10), Vector3.ZERO, 1.0)
+	Build.box(self, Vector3(76.0, 2.0, 76.0), Vector3(0, -1.05, 0), Color(0.05, 0.075, 0.09), Vector3.ZERO, 1.0)
+	Build.box(self, Vector3(HALF_W * 2.0 + 4.2, 0.7, HALF_L * 2.0 + 4.2), Vector3(0, -0.3, 0), Color(0.10, 0.16, 0.115), Vector3.ZERO, 1.0)
 
 func _build_river() -> void:
 	var water := Build.mat(Color(0.10, 0.38, 0.68), 0.12, 0.35)
@@ -128,8 +128,8 @@ func _build_bridges() -> void:
 		Build.box(self, Vector3(0.5, 0.3, 0.04), Vector3(x - 1.62, 0.95, -RIVER - 0.4), Color(0.95, 0.80, 0.25))
 
 func _build_walls() -> void:
-	var stone := Color(0.30, 0.33, 0.41)
-	var dark := Color(0.18, 0.21, 0.28)
+	var stone := Color(0.44, 0.47, 0.55)
+	var dark := Color(0.26, 0.29, 0.36)
 	# боковые стены
 	for side in [-1.0, 1.0]:
 		var x: float = float(side) * (HALF_W + 0.8)

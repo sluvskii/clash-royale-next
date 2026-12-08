@@ -66,7 +66,7 @@ func _build_world() -> void:
 	sky.sky_material = sm
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.30
+	env.ambient_light_energy = 0.55
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	var we := WorldEnvironment.new()
 	we.environment = env
@@ -74,7 +74,7 @@ func _build_world() -> void:
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-56, -34, 0)
-	sun.light_energy = 1.05
+	sun.light_energy = 1.2
 	sun.light_color = Color(1.0, 0.94, 0.84)
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
@@ -84,14 +84,14 @@ func _build_world() -> void:
 
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-30, 148, 0)
-	fill.light_energy = 0.18
+	fill.light_energy = 0.22
 	fill.light_color = Color(0.42, 0.60, 1.0)
 	add_child(fill)
 
 	camera = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 35.0
-	camera.position = Vector3(0, 26, 19.2)
+	camera.size = 36.5
+	camera.position = Vector3(0, 26, 18.3)
 	camera.rotation_degrees = Vector3(-58, 0, 0)
 	camera.current = true
 	add_child(camera)

@@ -3,8 +3,8 @@ class_name Tower
 
 ## Башни: принцессы (по 2 на сторону) и королевская.
 
-const STONE := Color(0.40, 0.43, 0.51)
-const STONE_DARK := Color(0.26, 0.29, 0.36)
+const STONE := Color(0.56, 0.58, 0.64)
+const STONE_DARK := Color(0.38, 0.41, 0.48)
 const GOLD := Color(1.0, 0.76, 0.20)
 
 func build_tower(king: bool, bar_w: float) -> void:
@@ -75,5 +75,5 @@ func build_tower(king: bool, bar_w: float) -> void:
 	var ring := Build.cylinder_m(attack_root, 1.78, 1.78, 0.05, Vector3(0, 0.06, 0), ring_mat, Vector3.ZERO, 24)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-	var bar_y := (top_y + 1.42) * s
+	var bar_y := round((top_y + (2.45 if king else 1.85)) * s * 100.0) / 100.0
 	_build_hp_bar(bar_w, bar_y, 0.2)

@@ -28,7 +28,7 @@ func build_body(visual: String, scale_mul: float, bar_w: float, card_color: Colo
 		"skeleton": _skeleton()
 		"musketeer": _musketeer(accent)
 		_: _knight(accent)
-	_build_hp_bar(bar_w, 1.78 * total + 0.34, 0.13)
+	_build_hp_bar(bar_w, 1.62 * total + 0.30, 0.13)
 
 # ------------------------------------------------------------------ общие части
 
