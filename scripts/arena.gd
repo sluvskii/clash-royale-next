@@ -59,7 +59,7 @@ void fragment() {
 
 	# Тёмная платформа под всей ареной — вместо "неба" по краям кадра
 	Build.box(self, Vector3(76.0, 2.0, 76.0), Vector3(0, -1.05, 0), Color(0.05, 0.075, 0.09), Vector3.ZERO, 1.0)
-	Build.box(self, Vector3(HALF_W * 2.0 + 4.2, 0.7, HALF_L * 2.0 + 4.2), Vector3(0, -0.3, 0), Color(0.10, 0.16, 0.115), Vector3.ZERO, 1.0)
+	Build.box(self, Vector3(HALF_W * 2.0 + 4.2, 0.7, HALF_L * 2.0 + 4.2), Vector3(0, -0.42, 0), Color(0.10, 0.16, 0.115), Vector3.ZERO, 1.0)
 
 func _build_river() -> void:
 	var water := Build.mat(Color(0.10, 0.38, 0.68), 0.12, 0.35)

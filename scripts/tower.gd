@@ -75,5 +75,5 @@ func build_tower(king: bool, bar_w: float) -> void:
 	var ring := Build.cylinder_m(attack_root, 1.78, 1.78, 0.05, Vector3(0, 0.06, 0), ring_mat, Vector3.ZERO, 24)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-	var bar_y := round((top_y + (2.45 if king else 1.85)) * s * 100.0) / 100.0
+	var bar_y: float = (top_y + (2.45 if king else 1.85)) * s
 	_build_hp_bar(bar_w, bar_y, 0.2)

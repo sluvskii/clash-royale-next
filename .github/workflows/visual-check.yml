@@ -37,7 +37,13 @@ jobs:
           godot --version
 
       - name: Import project
-        run: godot --headless --path . --import 2>&1 | tail -n 20
+        run: |
+          godot --headless --path . --import > import.log 2>&1 || true
+          tail -n 20 import.log
+          if grep -qE "SCRIPT ERROR|Parse Error" import.log; then
+            echo "::error::Скрипты не компилируются — скриншоты не снимаем"
+            exit 1
+          fi
 
       - name: Render
         env:
