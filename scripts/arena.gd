@@ -1,0 +1,222 @@
+extends Node3D
+class_name Arena
+
+## Арена: земля, река, мосты, стены, декор. Всё процедурное.
+
+const HALF_W := 9.5
+const HALF_L := 14.0
+const RIVER := 1.2
+const BRIDGES := [-4.6, 4.6]
+
+var game
+var ground_mat: ShaderMaterial
+
+func build() -> void:
+	_build_ground()
+	_build_river()
+	_build_bridges()
+	_build_walls()
+	_build_decor()
+
+func _build_ground() -> void:
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode cull_back, diffuse_burley;
+
+uniform vec3 color_a : source_color = vec3(0.20, 0.53, 0.27);
+uniform vec3 color_b : source_color = vec3(0.24, 0.60, 0.31);
+uniform float cell = 1.4;
+
+varying vec3 wpos;
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	float c = mod(floor(wpos.x / cell) + floor(wpos.z / cell), 2.0);
+	vec3 base = mix(color_a, color_b, c);
+	float v = sin(wpos.x * 3.1) * sin(wpos.z * 2.7);
+	base += v * 0.012;
+	ALBEDO = base;
+	ROUGHNESS = 0.92;
+	SPECULAR = 0.15;
+}
+"""
+	ground_mat = ShaderMaterial.new()
+	ground_mat.shader = sh
+
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(HALF_W * 2.0, HALF_L * 2.0)
+	plane.subdivide_width = 2
+	plane.subdivide_depth = 2
+	var mi := MeshInstance3D.new()
+	mi.mesh = plane
+	mi.material_override = ground_mat
+	mi.position = Vector3(0, 0, 0)
+	add_child(mi)
+
+	# Тёмный бордюр-подложка
+	Build.box(self, Vector3(HALF_W * 2.0 + 3.0, 0.6, HALF_L * 2.0 + 3.0), Vector3(0, -0.34, 0), Color(0.10, 0.22, 0.16), Vector3.ZERO, 1.0)
+
+func _build_river() -> void:
+	var water := Build.mat(Color(0.10, 0.38, 0.68), 0.12, 0.35)
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley;
+
+uniform vec3 deep : source_color = vec3(0.06, 0.26, 0.52);
+uniform vec3 shallow : source_color = vec3(0.16, 0.52, 0.80);
+uniform float speed = 0.35;
+
+varying vec3 wpos;
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	float flow = sin(wpos.x * 1.6 + TIME * speed * 3.0 + sin(wpos.z * 2.0) * 1.2);
+	float flow2 = sin(wpos.x * 3.7 - TIME * speed * 2.0);
+	float w = clamp(flow * 0.5 + 0.5 + flow2 * 0.12, 0.0, 1.0);
+	ALBEDO = mix(deep, shallow, w);
+	ROUGHNESS = 0.08;
+	METALLIC = 0.25;
+	SPECULAR = 0.7;
+	ALPHA = 1.0;
+}
+"""
+	var wm := ShaderMaterial.new()
+	wm.shader = sh
+	var water_box := Build.box_m(self, Vector3(HALF_W * 2.0, 0.5, RIVER * 2.0), Vector3(0, -0.05, 0), wm)
+	water_box.name = "Water"
+
+	# Пенная кромка
+	var foam := Color(0.86, 0.96, 1.0)
+	for sx in [-1.0, 1.0]:
+		var zz: float = float(sx) * (RIVER - 0.06)
+		Build.box(self, Vector3(HALF_W * 2.0, 0.12, 0.22), Vector3(0, 0.16, zz), foam, Vector3.ZERO, 0.5)
+	# Камни по берегу
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7717
+	for i in 14:
+		var x := rng.randf_range(-HALF_W + 0.7, HALF_W - 0.7)
+		var side := 1.0 if i % 2 == 0 else -1.0
+		var z := side * (RIVER + rng.randf_range(0.15, 0.55))
+		var s := rng.randf_range(0.14, 0.3)
+		Build.sphere(self, s, Vector3(x, 0.1, z), Color(0.42, 0.45, 0.5), Vector3.ZERO, 0.95)
+
+func _build_bridges() -> void:
+	for bx in BRIDGES:
+		var x: float = float(bx)
+		Build.box(self, Vector3(3.4, 0.34, RIVER * 2.0 + 0.9), Vector3(x, 0.16, 0), Color(0.52, 0.34, 0.18), Vector3.ZERO, 0.85)
+		# доски
+		for i in 5:
+			var zz := -RIVER + 0.45 + i * ((RIVER * 2.0 - 0.9) / 4.0)
+			Build.box(self, Vector3(3.1, 0.06, 0.2), Vector3(x, 0.34, zz), Color(0.64, 0.44, 0.24), Vector3.ZERO, 0.9)
+		# перила
+		for side in [-1.0, 1.0]:
+			Build.box(self, Vector3(0.14, 0.6, RIVER * 2.0 + 1.2), Vector3(x + float(side) * 1.62, 0.55, 0), Color(0.58, 0.40, 0.22), Vector3.ZERO, 0.85)
+		# столбы
+		for zz in [-RIVER - 0.4, 0.0, RIVER + 0.4]:
+			for side in [-1.0, 1.0]:
+				Build.box(self, Vector3(0.22, 0.8, 0.22), Vector3(x + float(side) * 1.62, 0.6, float(zz)), Color(0.42, 0.28, 0.15), Vector3.ZERO, 0.9)
+		# флажки на перилах
+		Build.box(self, Vector3(0.5, 0.3, 0.04), Vector3(x - 1.62, 0.95, -RIVER - 0.4), Color(0.95, 0.80, 0.25))
+
+func _build_walls() -> void:
+	var stone := Color(0.55, 0.58, 0.66)
+	var dark := Color(0.40, 0.43, 0.52)
+	# боковые стены
+	for side in [-1.0, 1.0]:
+		var x: float = float(side) * (HALF_W + 0.8)
+		Build.box(self, Vector3(1.6, 1.1, HALF_L * 2.0 + 2.4), Vector3(x, 0.1, 0), dark, Vector3.ZERO, 0.95)
+		for i in 9:
+			var z := -HALF_L + 1.4 + i * ((HALF_L * 2.0 - 2.8) / 8.0)
+			Build.box(self, Vector3(1.5, 0.35, 0.9), Vector3(x, 0.78, z), stone, Vector3.ZERO, 0.9)
+	# торцевые стены
+	for side in [-1.0, 1.0]:
+		var z: float = float(side) * (HALF_L + 0.8)
+		Build.box(self, Vector3(HALF_W * 2.0 + 3.2, 1.1, 1.6), Vector3(0, 0.1, z), dark, Vector3.ZERO, 0.95)
+		for i in 7:
+			var x := -HALF_W + 1.2 + i * ((HALF_W * 2.0 - 2.4) / 6.0)
+			Build.box(self, Vector3(0.9, 0.35, 1.5), Vector3(x, 0.78, z), stone, Vector3.ZERO, 0.9)
+
+func _build_decor() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 424242
+	# деревья за ареной
+	for i in 16:
+		var side := 1.0 if i % 2 == 0 else -1.0
+		var x: float = float(side) * rng.randf_range(HALF_W + 2.4, HALF_W + 6.5)
+		var z := rng.randf_range(-HALF_L - 2.0, HALF_L + 2.0)
+		_tree(Vector3(x, 0, z), rng.randf_range(0.85, 1.45))
+	for i in 8:
+		var x := rng.randf_range(-HALF_W, HALF_W)
+		var z: float = float(-1.0 if i % 2 == 0 else 1.0) * rng.randf_range(HALF_L + 2.0, HALF_L + 5.0)
+		_tree(Vector3(x, 0, z), rng.randf_range(1.0, 1.6))
+
+	# кустики по краям внутри арены (вне игровых зон)
+	for i in 10:
+		var side := 1.0 if i % 2 == 0 else -1.0
+		var x: float = float(side) * rng.randf_range(HALF_W - 1.2, HALF_W - 0.4)
+		var z := rng.randf_range(-HALF_L + 1.5, HALF_L - 1.5)
+		Build.sphere(self, rng.randf_range(0.35, 0.55), Vector3(x, 0.22, z), Color(0.16, 0.45, 0.24))
+
+func _tree(pos: Vector3, s: float) -> void:
+	var root := Node3D.new()
+	root.position = pos
+	root.scale = Vector3(s, s, s)
+	add_child(root)
+	Build.cylinder(root, 0.16, 0.24, 1.1, Vector3(0, 0.55, 0), Color(0.35, 0.24, 0.14))
+	Build.cone(root, 0.95, 1.4, Vector3(0, 1.5, 0), Color(0.13, 0.42, 0.22))
+	Build.cone(root, 0.72, 1.15, Vector3(0, 2.3, 0), Color(0.17, 0.50, 0.26))
+	Build.cone(root, 0.48, 0.9, Vector3(0, 2.95, 0), Color(0.21, 0.58, 0.30))
+
+## Можно ли ставить юнита в точку (x, z) для команды team (0 — игрок, 1 — враг).
+func is_deployable(x: float, z: float, team: int) -> bool:
+	if absf(x) > HALF_W - 1.4:
+		return false
+	if absf(z) > HALF_L - 0.9:
+		return false
+	if absf(z) < RIVER + 1.0:
+		return false
+	if team == 0 and z < 0.0:
+		return false
+	if team == 1 and z > 0.0:
+		return false
+	return true
+
+## Можно ли вообще что-то бросить в точку (для заклинаний).
+func is_inside(x: float, z: float) -> bool:
+	return absf(x) <= HALF_W - 0.6 and absf(z) <= HALF_L - 0.6
+
+## Точка маршрута: учитывает мост через реку.
+func route(from: Vector3, to: Vector3) -> Vector3:
+	var needs_bridge := false
+	if from.z > RIVER and to.z < -RIVER:
+		needs_bridge = true
+	elif from.z < -RIVER and to.z > RIVER:
+		needs_bridge = true
+	elif absf(from.z) <= RIVER and absf(to.z) > RIVER:
+		needs_bridge = true
+	if not needs_bridge:
+		return to
+
+	var bx: float = BRIDGES[0]
+	if absf(from.x - float(BRIDGES[1])) < absf(from.x - float(BRIDGES[0])):
+		bx = float(BRIDGES[1])
+	var z_dir := 1.0 if to.z > from.z else -1.0
+
+	# сначала выйти на ось моста, потом пересечь реку
+	if absf(from.x - bx) > 0.75 and absf(from.z) > RIVER + 0.35:
+		return Vector3(bx, 0.0, from.z + z_dir * 0.6)
+	return Vector3(bx, 0.0, z_dir * (RIVER + 1.7))
+
+## Ближайший к точке мост
+func nearest_bridge(x: float) -> float:
+	if absf(x - float(BRIDGES[0])) < absf(x - float(BRIDGES[1])):
+		return float(BRIDGES[0])
+	return float(BRIDGES[1])

@@ -1,0 +1,166 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches:
+      - main
+      - "arena/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.3-stable"
+  APP_NAME: "CrownRush"
+
+jobs:
+  # Быстрая проверка GDScript и запуска на Linux — чтобы не жечь macOS-минуты.
+  smoke-test:
+    name: Smoke test (GDScript)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot ${{ env.GODOT_VERSION }}
+        run: |
+          set -e
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq unzip >/dev/null
+          curl -sL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+          chmod +x /usr/local/bin/godot
+          godot --version
+
+      - name: Import project (parse all scripts)
+        run: |
+          set -o pipefail
+          godot --headless --path . --import 2>&1 | tee import.log
+          if grep -qE "SCRIPT ERROR|Parse Error" import.log; then
+            echo "::error::Ошибки в GDScript — см. лог выше"
+            exit 1
+          fi
+
+      - name: Run game headless for 120 frames
+        run: |
+          set -o pipefail
+          godot --headless --path . --quit-after 120 2>&1 | tee run.log
+          if grep -qE "SCRIPT ERROR|Parse Error|Invalid call|Nonexistent function" run.log; then
+            echo "::error::Ошибка во время выполнения — см. лог выше"
+            exit 1
+          fi
+
+  ios:
+    name: iOS IPA (unsigned)
+    needs: smoke-test
+    runs-on: macos-14
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot ${{ env.GODOT_VERSION }}
+        run: |
+          set -e
+          curl -sL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.universal.zip"
+          unzip -q godot.zip -d godot_bin
+          sudo cp -R godot_bin/Godot.app /Applications/
+          sudo xattr -rd com.apple.quarantine /Applications/Godot.app || true
+          /Applications/Godot.app/Contents/MacOS/Godot --version
+          echo "GODOT=/Applications/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+
+      - name: Install export templates
+        run: |
+          set -e
+          curl -sL -o templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          mkdir -p "/tmp/tpl"
+          unzip -q templates.tpz -d /tmp/tpl
+          TPL_DIR="$HOME/Library/Application Support/Godot/export_templates"
+          mkdir -p "$TPL_DIR"
+          rm -rf "$TPL_DIR/4.3.stable"
+          mv /tmp/tpl/templates "$TPL_DIR/4.3.stable"
+          ls "$TPL_DIR/4.3.stable" | head -20
+
+      - name: Import project
+        run: |
+          set -o pipefail
+          "$GODOT" --headless --path . --import 2>&1 | tail -n 40
+
+      - name: Export Xcode project
+        run: |
+          set -e
+          mkdir -p build/ios
+          "$GODOT" --headless --path . --export-release "iOS" "build/ios/${APP_NAME}.xcodeproj" 2>&1 | tail -n 60
+          echo "--- экспортированные файлы ---"
+          ls -la build/ios | head -30
+
+      - name: Build unsigned .app
+        run: |
+          set -euo pipefail
+          PROJ="build/ios/${APP_NAME}.xcodeproj"
+          if [ ! -d "$PROJ" ]; then
+            echo "::error::Xcode-проект не создан"
+            exit 1
+          fi
+          xcodebuild -list -project "$PROJ"
+          SCHEME=$(xcodebuild -list -project "$PROJ" | awk '/Schemes:/{flag=1;next}/^$/{flag=0}flag{gsub(/^[ \t]+/,"");print;exit}')
+          echo "Схема: $SCHEME"
+          set +e
+          xcodebuild \
+            -project "$PROJ" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build > xcodebuild.log 2>&1
+          STATUS=$?
+          set -e
+          tail -n 80 xcodebuild.log
+          if [ $STATUS -ne 0 ]; then
+            echo "::error::xcodebuild упал (код $STATUS)"
+            grep -iE "error:" xcodebuild.log | head -20 || true
+            exit $STATUS
+          fi
+
+      - name: Package unsigned .ipa
+        run: |
+          set -euo pipefail
+          APP=$(find build/dd/Build/Products -maxdepth 2 -name "*.app" | head -n 1)
+          echo "Найдено приложение: $APP"
+          if [ -z "$APP" ]; then
+            echo "::error::.app не найден"
+            exit 1
+          fi
+          rm -rf build/ipa
+          mkdir -p build/ipa/Payload
+          cp -R "$APP" build/ipa/Payload/
+          cd build/ipa
+          zip -qry "../${APP_NAME}.ipa" Payload
+          cd ../..
+          ls -lh "build/${APP_NAME}.ipa"
+          unzip -l "build/${APP_NAME}.ipa" | head -20
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APP_NAME }}-unsigned-ipa
+          path: build/${{ env.APP_NAME }}.ipa
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Publish release with IPA
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-${{ github.run_number }}"
+          gh release create "$TAG" "build/${APP_NAME}.ipa" \
+            --title "Crown Rush $TAG" \
+            --notes "Неподписанный .ipa — устанавливается через AltStore / Sideloadly." \
+            --latest=false || true
