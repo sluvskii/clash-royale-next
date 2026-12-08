@@ -117,7 +117,7 @@ func _fit_camera() -> void:
 	# держим арену целиком по ширине на любом соотношении сторон (iPhone 19.5:9 и т.п.)
 	var vp := get_viewport().get_visible_rect().size
 	var aspect := vp.x / maxf(vp.y, 1.0)
-	camera.size = clampf(maxf(32.0, 17.2 / maxf(aspect, 0.2)), 32.0, 46.0)
+	camera.size = clampf(maxf(33.0, 18.6 / maxf(aspect, 0.2)), 33.0, 48.0)
 	# компенсируем «съеденное» safe area, чтобы арена осталась по центру свободной зоны
 	var shift_px := 0.0
 	if hud != null:

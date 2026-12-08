@@ -24,9 +24,9 @@ func _build_ground() -> void:
 shader_type spatial;
 render_mode cull_back, diffuse_burley;
 
-uniform vec3 grass_dark : source_color = vec3(0.105, 0.255, 0.125);
-uniform vec3 grass_light : source_color = vec3(0.185, 0.400, 0.190);
-uniform vec3 grass_worn : source_color = vec3(0.235, 0.360, 0.180);
+uniform vec3 grass_dark : source_color = vec3(0.125, 0.290, 0.140);
+uniform vec3 grass_light : source_color = vec3(0.215, 0.455, 0.205);
+uniform vec3 grass_worn : source_color = vec3(0.255, 0.390, 0.190);
 uniform float scale_a = 0.55;
 uniform float scale_b = 3.1;
 
@@ -162,9 +162,9 @@ func _build_walls() -> void:
 	# каменный цоколь по краю арены
 	for side in [-1.0, 1.0]:
 		var x: float = float(side) * (HALF_W + 0.35)
-		Build.box(self, Vector3(0.9, 0.62, HALF_L * 2.0 + 2.0), Vector3(x, 0.31, 0), stone, Vector3.ZERO, 0.95)
+		Build.box(self, Vector3(0.8, 0.34, HALF_L * 2.0 + 2.0), Vector3(x, 0.17, 0), stone, Vector3.ZERO, 0.95)
 		var z2: float = float(side) * (HALF_L + 0.35)
-		Build.box(self, Vector3(HALF_W * 2.0 + 2.0, 0.62, 0.9), Vector3(0, 0.31, z2), stone, Vector3.ZERO, 0.95)
+		Build.box(self, Vector3(HALF_W * 2.0 + 2.0, 0.34, 0.8), Vector3(0, 0.17, z2), stone, Vector3.ZERO, 0.95)
 	# тёмный внешний обод
 	for side in [-1.0, 1.0]:
 		var x: float = float(side) * (HALF_W + 1.6)
