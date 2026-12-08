@@ -139,6 +139,9 @@ func shockwave(pos: Vector3, color: Color, max_radius: float) -> void:
 
 func damage_number(pos: Vector3, amount: float, color: Color) -> void:
 	var l := Label3D.new()
+	var f := UIFont.title()
+	if f != null:
+		l.font = f
 	l.text = str(int(round(amount)))
 	l.font_size = 64
 	l.pixel_size = 0.006

@@ -83,10 +83,13 @@ func _sb(bg: Color, radius: int = 18, border: int = 0, border_col: Color = Color
 	s.content_margin_bottom = pad
 	return s
 
-func _label(text: String, size: int, color: Color = Color.WHITE, outline: int = 0) -> Label:
+func _label(text: String, size: int, color: Color = Color.WHITE, outline: int = 0, title_font: bool = false) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
+	var f: Font = UIFont.title() if title_font else UIFont.body()
+	if f != null:
+		l.add_theme_font_override("font", f)
 	l.add_theme_color_override("font_color", color)
 	if outline > 0:
 		l.add_theme_color_override("font_outline_color", Color(0.03, 0.04, 0.08, 0.95))
@@ -123,7 +126,7 @@ func _build_top() -> void:
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hb.add_child(left)
-	enemy_name = _label("БОТ · АРЕНА 1", 20, Color(1.0, 0.62, 0.58), 6)
+	enemy_name = _label("БОТ · АРЕНА 1", 21, Color(1.0, 0.66, 0.62), 7)
 	left.add_child(enemy_name)
 	var er := HBoxContainer.new()
 	er.add_theme_constant_override("separation", 2)
@@ -143,7 +146,7 @@ func _build_top() -> void:
 	var tl := _label("ТАЙМЕР", 14, Color(0.72, 0.78, 0.95), 0)
 	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mid.add_child(tl)
-	timer_label = _label("3:00", 44, Color.WHITE, 10)
+	timer_label = _label("3:00", 48, Color.WHITE, 11, true)
 	timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mid.add_child(timer_label)
 
@@ -152,7 +155,7 @@ func _build_top() -> void:
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hb.add_child(right)
-	var pname := _label("ВЫ", 20, Color(0.6, 0.86, 1.0), 6)
+	var pname := _label("ВЫ", 21, Color(0.66, 0.88, 1.0), 7)
 	pname.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(pname)
 	var pr := HBoxContainer.new()
@@ -225,7 +228,7 @@ func _build_bottom() -> void:
 	elixir_bar.add_theme_stylebox_override("fill", _sb(ELIXIR, 16, 0, Color(0, 0, 0, 0), 0))
 	erow.add_child(elixir_bar)
 
-	elixir_label = _label("5", 30, Color(1.0, 0.86, 1.0), 8)
+	elixir_label = _label("5", 34, Color(1.0, 0.86, 1.0), 9, true)
 	elixir_label.custom_minimum_size = Vector2(44, 0)
 	elixir_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	erow.add_child(elixir_label)
@@ -267,7 +270,7 @@ func _make_card(index: int) -> Button:
 	b.add_child(art)
 	card_art.append(art)
 
-	var short := _label("", 30, Color(1, 1, 1, 0.95), 10)
+	var short := _label("", 34, Color(1, 1, 1, 0.96), 12, true)
 	short.set_anchors_preset(Control.PRESET_FULL_RECT)
 	short.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	short.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -295,7 +298,7 @@ func _make_card(index: int) -> Button:
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge.add_theme_stylebox_override("panel", _sb(ELIXIR, 999, 3, Color(0.30, 0.08, 0.42), 0))
 	b.add_child(badge)
-	var cl := _label("3", 24, Color.WHITE, 8)
+	var cl := _label("3", 26, Color.WHITE, 9, true)
 	cl.set_anchors_preset(Control.PRESET_FULL_RECT)
 	cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -358,13 +361,13 @@ func _build_menu() -> void:
 		c.set_filled(true)
 		crown_row.add_child(c)
 
-	var t1 := _label("CROWN", 78, GOLD, 16)
+	var t1 := _label("CROWN", 86, GOLD, 18, true)
 	t1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(t1)
-	var t2 := _label("RUSH", 108, Color(1.0, 0.95, 0.82), 20)
+	var t2 := _label("RUSH", 122, Color(1.0, 0.95, 0.82), 22, true)
 	t2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(t2)
-	var sub := _label("3D АРЕНА-БАТТЛЕР · 1 НА 1", 22, Color(0.66, 0.76, 0.98), 6)
+	var sub := _label("3D АРЕНА-БАТТЛЕР · 1 НА 1", 23, Color(0.72, 0.80, 1.0), 7)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(sub)
 
@@ -398,7 +401,10 @@ func _big_button(text: String, col_a: Color, col_b: Color) -> Button:
 	b.text = text
 	b.custom_minimum_size = Vector2(400, 96)
 	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", 40)
+	b.add_theme_font_size_override("font_size", 42)
+	var bf: Font = UIFont.title()
+	if bf != null:
+		b.add_theme_font_override("font", bf)
 	b.add_theme_color_override("font_color", Color.WHITE)
 	b.add_theme_color_override("font_outline_color", Color(0.02, 0.10, 0.05, 0.9))
 	b.add_theme_constant_override("outline_size", 8)
@@ -437,7 +443,7 @@ func _build_end() -> void:
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center.add_child(vb)
 
-	end_title = _label("ПОБЕДА", 82, GOLD, 18)
+	end_title = _label("ПОБЕДА", 92, GOLD, 20, true)
 	end_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(end_title)
 

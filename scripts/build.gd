@@ -4,11 +4,65 @@ class_name Build
 ## Утилиты для процедурной сборки геометрии и материалов.
 ## Всё в игре генерируется кодом — никаких внешних ассетов.
 
-static func mat(color: Color, roughness: float = 0.75, metallic: float = 0.0) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = color
-	m.roughness = roughness
-	m.metallic = metallic
+static var _toon_shader_res: Shader = null
+static var _outline_mat: StandardMaterial3D = null
+static var _toon_cache: Dictionary = {}
+
+static func _toon_shader() -> Shader:
+	if _toon_shader_res == null:
+		var sh := Shader.new()
+		sh.code = """
+shader_type spatial;
+render_mode cull_back, depth_draw_opaque, diffuse_lambert, specular_schlick_ggx;
+
+uniform vec3 albedo : source_color = vec3(0.8, 0.8, 0.8);
+uniform float gloss : hint_range(0.0, 1.0) = 0.12;
+uniform float rim_strength : hint_range(0.0, 1.0) = 0.32;
+uniform vec3 rim_color : source_color = vec3(1.0, 0.96, 0.88);
+uniform float band_low : hint_range(0.0, 1.0) = 0.55;
+
+void fragment() {
+	ALBEDO = albedo;
+	ROUGHNESS = 0.7;
+	SPECULAR = gloss;
+	float f = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 3.0);
+	EMISSION = rim_color * f * rim_strength;
+}
+
+void light() {
+	float ndl = clamp(dot(normalize(NORMAL), normalize(LIGHT)), -1.0, 1.0);
+	float b1 = smoothstep(-0.02, 0.18, ndl);
+	float b2 = smoothstep(0.50, 0.68, ndl);
+	float band = b1 * band_low + b2 * (1.0 - band_low);
+	DIFFUSE_LIGHT += band * ATTENUATION * LIGHT_COLOR / PI;
+}
+"""
+		_toon_shader_res = sh
+	return _toon_shader_res
+
+static func outline_material() -> StandardMaterial3D:
+	if _outline_mat == null:
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Color(0.045, 0.035, 0.075)
+		m.cull_mode = BaseMaterial3D.CULL_FRONT
+		m.grow = true
+		m.grow_amount = 0.035
+		_outline_mat = m
+	return _outline_mat
+
+## Основной материал: toon-шейдинг + чёрный контур (как в Brawl Stars).
+static func mat(color: Color, roughness: float = 0.75, metallic: float = 0.0) -> Material:
+	var key := color.to_html(false) + "|" + str(roughness)
+	if _toon_cache.has(key):
+		return _toon_cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = _toon_shader()
+	m.set_shader_parameter("albedo", color)
+	m.set_shader_parameter("gloss", clampf(1.0 - roughness, 0.03, 0.55))
+	m.set_shader_parameter("band_low", 0.52 + metallic * 0.1)
+	m.next_pass = outline_material()
+	_toon_cache[key] = m
 	return m
 
 static func mat_glow(color: Color, energy: float = 1.4) -> StandardMaterial3D:
