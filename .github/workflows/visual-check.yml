@@ -38,6 +38,7 @@ jobs:
 
       - name: Render
         env:
+          GH_TOKEN: ${{ github.token }}
           CROWN_SHOTS: "1"
           LIBGL_ALWAYS_SOFTWARE: "1"
           GALLIUM_DRIVER: llvmpipe
@@ -46,8 +47,20 @@ jobs:
           xvfb-run -a -s "-screen 0 720x1280x24" \
             godot --path . --rendering-driver opengl3 --resolution 720x1280 --quit-after 3000 \
             > render.log 2>&1 || true
-          tail -n 40 render.log
-          ls -la shots
+          tail -n 60 render.log || true
+          ls -la shots || true
+          if [ -z "$(ls -A shots 2>/dev/null)" ]; then
+            {
+              echo "### Скриншоты не созданы"
+              echo '```'
+              tail -n 120 render.log || echo "нет лога"
+              echo '```'
+            } > shots_report.md
+            gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/comments" \
+              -f body="$(cat shots_report.md)" >/dev/null 2>&1 || true
+            echo "::error::Godot не отрендерил скриншоты"
+            exit 1
+          fi
 
       - name: Commit screenshots
         run: |
