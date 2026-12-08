@@ -18,6 +18,13 @@ func build_body(visual: String, scale_mul: float, bar_w: float, card_color: Colo
 	body_root.add_child(attack_root)
 	var total := scale_mul * 1.45
 	body_root.scale = Vector3.ONE * total
+
+	# кольцо команды — сразу видно, чей юнит
+	var ring_mat := Build.mat_flat(team_color)
+	ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring_mat.albedo_color = Color(team_color.r, team_color.g, team_color.b, 0.30)
+	var ring := Build.cylinder_m(self, 0.46 * total, 0.46 * total, 0.03, Vector3(0, 0.035, 0), ring_mat, Vector3.ZERO, 18)
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	bob_base = 0.0
 	var accent: Color = team_color.lerp(card_color, 0.18)
 	match visual:

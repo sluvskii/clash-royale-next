@@ -27,7 +27,7 @@ var cycles := [[], []]
 
 var ai_timer := 2.0
 var deploy_zone: MeshInstance3D
-var zone_mat: StandardMaterial3D
+var zone_mat: ShaderMaterial
 var rng := RandomNumberGenerator.new()
 var match_id := 0
 
@@ -73,7 +73,7 @@ func _build_world() -> void:
 	add_child(we)
 
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-56, -34, 0)
+	sun.rotation_degrees = Vector3(-64, -34, 0)
 	sun.light_energy = 1.2
 	sun.light_color = Color(1.0, 0.94, 0.84)
 	sun.shadow_enabled = true
@@ -90,25 +90,38 @@ func _build_world() -> void:
 
 	camera = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 36.5
-	camera.position = Vector3(0, 26, 18.3)
+	camera.size = 35.0
+	camera.position = Vector3(0, 26, 16.6)
 	camera.rotation_degrees = Vector3(-58, 0, 0)
 	camera.current = true
 	add_child(camera)
 
 func _build_deploy_zone() -> void:
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(17.5, 11.5)
+	plane.size = Vector2(17.6, 8.8)
 	var mi := MeshInstance3D.new()
 	mi.mesh = plane
-	zone_mat = StandardMaterial3D.new()
-	zone_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	zone_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	zone_mat.albedo_color = Color(0.35, 1.0, 0.55, 0.10)
-	zone_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	zone_mat.no_depth_test = false
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
+
+uniform vec3 tint : source_color = vec3(0.42, 1.0, 0.62);
+uniform float strength = 0.30;
+
+void fragment() {
+	vec2 uv = UV;
+	float border = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
+	float edge = smoothstep(0.035, 0.0, border);
+	float stripes = 0.5 + 0.5 * sin((uv.x + uv.y) * 54.0 - TIME * 1.6);
+	ALBEDO = tint;
+	ALPHA = strength * (0.45 + 0.30 * stripes) + edge * 0.6;
+}
+"""
+	zone_mat = ShaderMaterial.new()
+	zone_mat.shader = sh
 	mi.material_override = zone_mat
-	mi.position = Vector3(0, 0.12, 7.4)
+	mi.position = Vector3(0, 0.14, 6.6)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visible = false
 	add_child(mi)
@@ -161,14 +174,14 @@ func _spawn_towers() -> void:
 			var t := Tower.new()
 			t.setup_tower(self, team, false)
 			t.build_tower(false, 1.45)
-			t.position = Vector3(float(x), 0, 10.4 * zs)
+			t.position = Vector3(float(x), 0, 9.2 * zs)
 			add_child(t)
 			towers[team].append(t)
 			combatants.append(t)
 		var king := Tower.new()
 		king.setup_tower(self, team, true)
 		king.build_tower(true, 1.8)
-		king.position = Vector3(0, 0, 13.0 * zs)
+		king.position = Vector3(0, 0, 11.3 * zs)
 		add_child(king)
 		towers[team].append(king)
 		combatants.append(king)
@@ -188,9 +201,6 @@ func _process(delta: float) -> void:
 	hud.set_elixir(elixir[PLAYER])
 	hud.set_timer(time_left)
 	hud.set_card_states(_hand_costs(), elixir[PLAYER])
-	if deploy_zone != null and deploy_zone.visible:
-		var pulse := 0.10 + 0.06 * sin(Time.get_ticks_msec() * 0.005)
-		zone_mat.albedo_color = Color(0.35, 1.0, 0.55, pulse)
 
 func _hand_costs() -> Array:
 	var out: Array = []
@@ -610,10 +620,10 @@ func _debug_capture() -> void:
 	await get_tree().create_timer(3.2).timeout
 	await _save_shot("03_battle")
 	elixir[PLAYER] = 10.0
-	_on_card_selected(0)
+	hud.select_card(0)
 	await get_tree().create_timer(0.5).timeout
 	await _save_shot("04_deploy")
-	_on_card_selected(-1)
+	hud.select_card(-1)
 	_cast_spell(PLAYER, CardDB.get_card("fireball"), Vector3(0, 0, -8.4))
 	await get_tree().create_timer(0.45).timeout
 	await _save_shot("05_spell")

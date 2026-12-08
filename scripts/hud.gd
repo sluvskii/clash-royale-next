@@ -8,7 +8,7 @@ signal play_pressed
 signal restart_pressed
 
 const CARD_W := 148.0
-const CARD_H := 176.0
+const CARD_H := 168.0
 const GOLD := Color(0.99, 0.80, 0.30)
 const GOLD_DEEP := Color(0.86, 0.58, 0.14)
 const PANEL_BG := Color(0.08, 0.10, 0.19, 0.94)
@@ -182,7 +182,7 @@ func _build_bottom() -> void:
 	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	bottom.offset_left = 14
 	bottom.offset_right = -14
-	bottom.offset_top = -292
+	bottom.offset_top = -280
 	bottom.offset_bottom = -14
 	bottom.add_theme_constant_override("separation", 8)
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -252,7 +252,7 @@ func _make_card(index: int) -> Button:
 	art.offset_left = 7
 	art.offset_right = -7
 	art.offset_top = 7
-	art.offset_bottom = 108
+	art.offset_bottom = 104
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var art_sb := _sb(Color(0.35, 0.45, 0.75), 12, 0, Color(0, 0, 0, 0), 0)
 	art.add_theme_stylebox_override("panel", art_sb)
@@ -458,14 +458,12 @@ func _build_end() -> void:
 # ================================================================== API
 
 func _on_card_pressed(index: int) -> void:
-	if selected_index == index:
-		selected_index = -1
-		_apply_selection()
-		card_selected.emit(-1)
-	else:
-		selected_index = index
-		_apply_selection()
-		card_selected.emit(index)
+	select_card(-1 if selected_index == index else index)
+
+func select_card(index: int) -> void:
+	selected_index = index
+	_apply_selection()
+	card_selected.emit(index)
 
 func clear_selection() -> void:
 	selected_index = -1

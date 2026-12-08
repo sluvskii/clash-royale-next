@@ -4,7 +4,7 @@ class_name Arena
 ## Арена: земля, река, мосты, стены, декор. Всё процедурное.
 
 const HALF_W := 9.5
-const HALF_L := 14.0
+const HALF_L := 12.0
 const RIVER := 1.2
 const BRIDGES := [-4.6, 4.6]
 
@@ -131,22 +131,27 @@ func _build_bridges() -> void:
 		Build.box(self, Vector3(0.5, 0.3, 0.04), Vector3(x - 1.62, 0.95, -RIVER - 0.4), Color(0.95, 0.80, 0.25))
 
 func _build_walls() -> void:
-	var stone := Color(0.40, 0.40, 0.45)
-	var dark := Color(0.22, 0.23, 0.28)
-	# боковые стены
+	var stone := Color(0.30, 0.31, 0.36)
+	var dark := Color(0.17, 0.18, 0.22)
+	# невысокий бортик вокруг арены — не отбрасывает тень на поле
 	for side in [-1.0, 1.0]:
-		var x: float = float(side) * (HALF_W + 0.8)
-		Build.box(self, Vector3(1.6, 1.1, HALF_L * 2.0 + 2.4), Vector3(x, 0.1, 0), dark, Vector3.ZERO, 0.95)
-		for i in 9:
-			var z := -HALF_L + 1.4 + i * ((HALF_L * 2.0 - 2.8) / 8.0)
-			Build.box(self, Vector3(1.5, 0.35, 0.9), Vector3(x, 0.78, z), stone, Vector3.ZERO, 0.9)
-	# торцевые стены
+		var x: float = float(side) * (HALF_W + 0.55)
+		Build.box(self, Vector3(1.1, 0.46, HALF_L * 2.0 + 2.2), Vector3(x, 0.23, 0), stone, Vector3.ZERO, 0.95)
+		var z2: float = float(side) * (HALF_L + 0.55)
+		Build.box(self, Vector3(HALF_W * 2.0 + 2.2, 0.46, 1.1), Vector3(0, 0.23, z2), stone, Vector3.ZERO, 0.95)
+	# тёмный внешний обод
 	for side in [-1.0, 1.0]:
-		var z: float = float(side) * (HALF_L + 0.8)
-		Build.box(self, Vector3(HALF_W * 2.0 + 3.2, 1.1, 1.6), Vector3(0, 0.1, z), dark, Vector3.ZERO, 0.95)
-		for i in 7:
-			var x := -HALF_W + 1.2 + i * ((HALF_W * 2.0 - 2.4) / 6.0)
-			Build.box(self, Vector3(0.9, 0.35, 1.5), Vector3(x, 0.78, z), stone, Vector3.ZERO, 0.9)
+		var x: float = float(side) * (HALF_W + 1.6)
+		Build.box(self, Vector3(1.2, 0.30, HALF_L * 2.0 + 4.4), Vector3(x, 0.15, 0), dark, Vector3.ZERO, 1.0)
+		var z2: float = float(side) * (HALF_L + 1.6)
+		Build.box(self, Vector3(HALF_W * 2.0 + 4.4, 0.30, 1.2), Vector3(0, 0.15, z2), dark, Vector3.ZERO, 1.0)
+	# угловые колонны с флажками
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			var px: float = float(sx) * (HALF_W + 1.6)
+			var pz: float = float(sz) * (HALF_L + 1.6)
+			Build.cylinder(self, 0.34, 0.4, 1.2, Vector3(px, 0.6, pz), stone, Vector3.ZERO, 10)
+			Build.sphere(self, 0.2, Vector3(px, 1.28, pz), Color(1.0, 0.76, 0.20))
 
 func _build_decor() -> void:
 	var rng := RandomNumberGenerator.new()
@@ -154,12 +159,12 @@ func _build_decor() -> void:
 	# деревья за ареной
 	for i in 16:
 		var side := 1.0 if i % 2 == 0 else -1.0
-		var x: float = float(side) * rng.randf_range(HALF_W + 2.4, HALF_W + 6.5)
-		var z := rng.randf_range(-HALF_L - 2.0, HALF_L + 2.0)
+		var x: float = float(side) * rng.randf_range(HALF_W + 5.0, HALF_W + 9.0)
+		var z := rng.randf_range(-HALF_L - 1.0, HALF_L + 1.0)
 		_tree(Vector3(x, 0, z), rng.randf_range(0.85, 1.45))
 	for i in 8:
-		var x := rng.randf_range(-HALF_W, HALF_W)
-		var z: float = float(-1.0 if i % 2 == 0 else 1.0) * rng.randf_range(HALF_L + 2.0, HALF_L + 5.0)
+		var x := rng.randf_range(-HALF_W + 1.0, HALF_W - 1.0)
+		var z: float = float(-1.0 if i % 2 == 0 else 1.0) * rng.randf_range(HALF_L + 3.2, HALF_L + 7.0)
 		_tree(Vector3(x, 0, z), rng.randf_range(1.0, 1.6))
 
 	# кустики по краям внутри арены (вне игровых зон)
