@@ -1,79 +1,103 @@
-# Clash Royale Next
+# Crown Rush
 
-Стилизованная 3D арена-баттлер в духе Clash Royale / Brawl Stars на **Godot 4**.
-Сборка под iOS — автоматически на **GitHub Actions**.
+Стилизованный 3D арена-баттлер в духе Clash Royale / Brawl Stars для **iPhone**.
+Нативный iOS-билд на **Godot 4.3**, `.ipa` собирается автоматически на **GitHub Actions**
+и ставится через **AltStore / Sideloadly** — без Apple Developer Program.
 
-## Статус
+![иконка](assets/icon_1024.png)
 
-🚧 MVP-каркас: арена, башни, эликсир, карты, спавн юнитов, ИИ против бота.
-Мультиплеер, магазин, кланы — следующие этапы.
+---
 
-## Стек
+## Как поиграть (без компьютера)
 
-- **Движок:** Godot 4.3 (GL Compatibility — хорошо работает на iOS)
-- **Язык:** GDScript
-- **CI:** GitHub Actions (`macos-latest`) → экспорт Xcode-проекта / `.ipa`
-- **Платформа:** iOS (iPhone, портретная ориентация)
+1. Открой вкладку **Actions** в этом репозитории.
+2. Слева выбери **Build iOS IPA** → последний успешный запуск.
+3. Внизу страницы запуска скачай артефакт **`CrownRush-unsigned-ipa`** (это zip → внутри `CrownRush.ipa`).
+4. В **AltStore** на iPhone: `My Apps` → `+` (слева сверху) → выбери скачанный `.ipa`
+   (файл можно положить в «Файлы» через Safari или отправить себе в Telegram/почту).
+5. AltStore подпишет приложение твоим Apple ID и установит.
 
-## Как запустить локально
+> Подпись бесплатным Apple ID живёт 7 дней — AltStore обновляет её автоматически,
+> пока iPhone в одной сети с AltServer. Платный аккаунт разработчика не нужен.
 
-1. Установи Godot 4.3+ с https://godotengine.org/download
-2. Открой папку проекта в Godot (файл `project.godot`)
-3. Нажми F5 — запустится арена
+Играть: вертикально, одним пальцем.
 
-## Как собрать под iOS (GitHub Actions)
+---
 
-Workflow: `.github/workflows/ios-build.yml`
+## Как играть
 
-### Без Apple Developer аккаунта (только симулятор)
-Просто запушь в `main` или запусти workflow вручную (Actions → iOS Build → Run workflow).
-Артефакт — Xcode-проект, который можно открыть в Xcode и запустить в симуляторе.
+- **Эликсир** капает сам (1 единица ≈ 2.8 сек, максимум 10).
+- **Выбери карту** внизу → **тапни свою половину арены** — юнит появится.
+- Заклинания (Огненный шар) можно бросать куда угодно.
+- Цель — **снести королевскую башню** врага. За каждую разрушенную башню — корона.
+- Матч длится **3 минуты**. При равенстве корон побеждает тот, у кого больше HP у башен.
 
-### С Apple Developer аккаунтом (на реальный iPhone / TestFlight)
-Нужно добавить в **Settings → Secrets and variables → Actions** репозитория:
+### Карты (8 в колоде, 4 в руке)
 
-| Secret | Что это |
-|---|---|
-| `APPLE_CERTIFICATE_P12` | Сертификат Distribution (base64) |
-| `APPLE_CERTIFICATE_PASSWORD` | Пароль от сертификата |
-| `APPLE_PROVISIONING_PROFILE` | Provisioning Profile (base64) |
-| `APPLE_TEAM_ID` | Team ID из Apple Developer |
-| `KEYCHAIN_PASSWORD` | Любой пароль для временного keychain на раннере |
+| Карта | Эликсир | Роль |
+|---|---|---|
+| Рыцарь | 3 | крепкий ближний бой |
+| Лучницы | 3 | две стрелковые единицы |
+| Гоблины | 2 | быстрый дешёвый размен |
+| Гигант | 5 | танк, бьёт только здания |
+| Маг | 5 | дальний урон по площади |
+| Скелеты | 1 | три скелета-разменника |
+| Мушкетёр | 4 | дальний одиночный урон |
+| Огн. шар | 4 | заклинание по площади |
 
-После этого workflow соберёт подписанный `.ipa` и загрузит его как артефакт.
-Для загрузки в TestFlight — следующий шаг (добавляется `altool` / `fastlane`).
+---
 
-> Apple Developer стоит $99/год. Без него на реальное устройство не поставить, только симулятор.
+## Технически
 
-## Структура
+- **Движок:** Godot 4.3, рендер **GL Compatibility** (быстро и стабильно на iOS).
+- **Вся графика процедурная** — ни одного внешнего ассета: арена, башни, юниты, деревья
+  собираются из примитивов (BoxMesh / CylinderMesh / SphereMesh / CapsuleMesh) в коде.
+- **Эффекты:** искры и взрывы на `CPUParticles3D`, ударные волны, всплывающие цифры урона,
+  тряска камеры, подсветка зоны высадки, упругая анимация спавна и атаки.
+- **Ортографическая камера** — арена целиком в кадре на портретном экране 720×1280.
+- **ИИ:** оценивает угрозу, защищается от прорыва, атакует слабейшую башню, копит эликсир.
+
+### Структура
 
 ```
-project.godot          — конфиг Godot 4
-export_presets.cfg     — пресет экспорта iOS
-scenes/
-  main.tscn            — главная сцена (арена + UI)
-scripts/
-  main.gd              — контроллер арены: эликсир, спавн, победа/поражение
-  tower.gd             — башня: HP, стрельба по врагам
-  troop.gd             — юнит: движение к башне, атака
-  card.gd              — карта в руке: стоимость, спавн юнита
-.github/workflows/
-  ios-build.yml        — CI: Godot → Xcode → .ipa
+project.godot           настройки проекта (портрет, GL Compatibility)
+export_presets.cfg      пресет iOS (unsigned, project-only)
+scenes/main.tscn        единственная сцена — корневой Node3D + main.gd
+scripts/main.gd         матч: эликсир, рука, ИИ, условия победы
+scripts/arena.gd        арена, река, мосты, стены, декор
+scripts/combatant.gd    база бойца: HP, движение, атака, healthbar
+scripts/unit.gd         модели юнитов
+scripts/tower.gd        башни принцесс и королевская
+scripts/projectile.gd   стрелы, пули, ядра, фаерболы
+scripts/fx.gd           частицы, взрывы, цифры урона, тряска камеры
+scripts/hud.gd          весь интерфейс (CanvasLayer, строится кодом)
+scripts/cards.gd        характеристики карт
+scripts/build.gd        утилиты процедурной геометрии
 ```
 
-## Дорожная карта
+### Как это собирается
 
-- [x] Каркас проекта + iOS CI
-- [ ] Арена: поле, река, мосты, башни (3D low-poly, стилизованная графика)
-- [ ] Эликсир (0–10, регенерация), 4 карты в руке, колода из 8
-- [ ] Юниты: Knight, Archers, Giant, Musketeer, Mini P.E.K.K.A, Bomber, Skeletons, Baby Dragon
-- [ ] ИИ бота (противник играет сам)
-- [ ] Таймер 3 мин + овертайм, победа/поражение, сундуки
-- [ ] Эффекты: частицы, тряска камеры, звуки
-- [ ] Мультиплеер (сервер на Godot + WebSocket / Nakama)
-- [ ] Публикация в TestFlight / App Store
+`.github/workflows/ios-build.yml`:
 
-## Честно про графику
+1. **Smoke test** (ubuntu): Godot парсит все скрипты и прогоняет игру 120 кадров headless —
+   падает на любой ошибке GDScript.
+2. **iOS** (macos-15): качает Godot 4.3 + export templates → экспортирует Xcode-проект
+   (`application/export_project_only=true`, подпись не нужна) → `xcodebuild` с
+   `CODE_SIGNING_ALLOWED=NO` → собирает `Payload/*.app` в `CrownRush.ipa` → артефакт.
 
-Fortnite/Valorant — это AAA-команды. Наша цель — **стиль Brawl Stars**: яркие цвета,
-low-poly модели, мягкие тени, частицы. Это реально и выглядит дорого на телефоне.
+### Локальная сборка (если появится Mac)
+
+```bash
+godot --headless --path . --export-release "iOS" build/ios/CrownRush.xcodeproj
+xcodebuild -project build/ios/CrownRush.xcodeproj -scheme CrownRush \
+  -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build
+```
+
+---
+
+## Дальше по плану
+
+- Звук и музыка (сейчас тишина)
+- Больше карт: воздушные юниты, постройки, редкие заклинания
+- Прогресс: арены, сундуки, уровни карт
+- Онлайн-мультиплеер (Godot high-level multiplayer + сервер)

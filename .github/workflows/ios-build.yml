@@ -174,6 +174,49 @@ jobs:
           ls -lh "build/${APP_NAME}.ipa"
           unzip -l "build/${APP_NAME}.ipa" | head -n 15
 
+      - name: Verify bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          APP=$(find build/dd/Build/Products -maxdepth 2 -name "*.app" | head -n 1)
+          PLIST="$APP/Info.plist"
+          BID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$PLIST")
+          EXEC=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$PLIST")
+          NAME=$(/usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$PLIST" 2>/dev/null || echo "-")
+          MIN=$(/usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$PLIST" 2>/dev/null || echo "-")
+          ORIENT=$(/usr/libexec/PlistBuddy -c "Print :UISupportedInterfaceOrientations" "$PLIST" 2>/dev/null | tr '\n' ' ' || echo "-")
+          ICONS=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles" "$PLIST" 2>/dev/null | tr '\n' ' ' || echo "-")
+          ARCH=$(lipo -info "$APP/$EXEC" 2>&1 || echo "?")
+          {
+            echo "### Сборка IPA: проверка бандла"
+            echo
+            echo "| параметр | значение |"
+            echo "|---|---|"
+            echo "| Bundle ID | \`$BID\` |"
+            echo "| Display name | $NAME |"
+            echo "| Исполняемый файл | \`$EXEC\` |"
+            echo "| Min iOS | $MIN |"
+            echo "| Архитектуры | \`$ARCH\` |"
+            echo "| Ориентации | $ORIENT |"
+            echo "| Иконки | $ICONS |"
+            echo "| Размер .app | $(du -sh "$APP" | cut -f1) |"
+            echo "| Размер .ipa | $(du -h "build/${APP_NAME}.ipa" | cut -f1) |"
+            echo
+            echo '```'
+            ls -la "$APP" | head -25
+            echo '```'
+          } > verify.md
+          cat verify.md
+          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/comments" \
+            -f body="$(cat verify.md)" >/dev/null 2>&1 || true
+          if [ "$BID" != "com.arena.crownrush" ]; then
+            echo "::error::Неожиданный bundle id: $BID"
+            exit 1
+          fi
+          test -f "$APP/$EXEC"
+          test -f "$APP/${EXEC}"
+
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
