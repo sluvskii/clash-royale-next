@@ -74,7 +74,7 @@ func _build_world() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.adjustment_enabled = true
 	env.adjustment_brightness = 1.02
-	env.adjustment_contrast = 1.10
+	env.adjustment_contrast = 1.12
 	env.adjustment_saturation = 1.22
 	var we := WorldEnvironment.new()
 	we.environment = env
@@ -117,7 +117,7 @@ func _fit_camera() -> void:
 	# держим арену целиком по ширине на любом соотношении сторон (iPhone 19.5:9 и т.п.)
 	var vp := get_viewport().get_visible_rect().size
 	var aspect := vp.x / maxf(vp.y, 1.0)
-	camera.size = clampf(maxf(34.5, 18.8 / maxf(aspect, 0.2)), 34.5, 48.0)
+	camera.size = clampf(maxf(30.0, 15.6 / maxf(aspect, 0.2)), 30.0, 44.0)
 	# компенсируем «съеденное» safe area, чтобы арена осталась по центру свободной зоны
 	var shift_px := 0.0
 	if hud != null:

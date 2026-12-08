@@ -17,9 +17,9 @@ render_mode cull_back, depth_draw_opaque, diffuse_lambert, specular_schlick_ggx;
 
 uniform vec3 albedo : source_color = vec3(0.8, 0.8, 0.8);
 uniform float gloss : hint_range(0.0, 1.0) = 0.12;
-uniform float rim_strength : hint_range(0.0, 1.0) = 0.32;
+uniform float rim_strength : hint_range(0.0, 1.0) = 0.42;
 uniform vec3 rim_color : source_color = vec3(1.0, 0.96, 0.88);
-uniform float band_low : hint_range(0.0, 1.0) = 0.55;
+uniform float band_low : hint_range(0.0, 1.0) = 0.45;
 
 void fragment() {
 	ALBEDO = albedo;
@@ -60,7 +60,7 @@ static func mat(color: Color, roughness: float = 0.75, metallic: float = 0.0) ->
 	m.shader = _toon_shader()
 	m.set_shader_parameter("albedo", color)
 	m.set_shader_parameter("gloss", clampf(1.0 - roughness, 0.03, 0.55))
-	m.set_shader_parameter("band_low", 0.52 + metallic * 0.1)
+	m.set_shader_parameter("band_low", 0.45 + metallic * 0.1)
 	m.next_pass = outline_material()
 	_toon_cache[key] = m
 	return m

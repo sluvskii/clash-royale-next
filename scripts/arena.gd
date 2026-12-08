@@ -61,8 +61,8 @@ void fragment() {
 	add_child(mi)
 
 	# Тёмная платформа под всей ареной — вместо "неба" по краям кадра
-	Build.box(self, Vector3(76.0, 2.0, 76.0), Vector3(0, -1.05, 0), Color(0.05, 0.075, 0.09), Vector3.ZERO, 1.0)
-	Build.box(self, Vector3(HALF_W * 2.0 + 4.2, 0.7, HALF_L * 2.0 + 4.2), Vector3(0, -0.42, 0), Color(0.10, 0.16, 0.115), Vector3.ZERO, 1.0)
+	Build.box(self, Vector3(90.0, 2.0, 90.0), Vector3(0, -1.05, 0), Color(0.085, 0.115, 0.105), Vector3.ZERO, 1.0)
+	Build.box(self, Vector3(HALF_W * 2.0 + 5.0, 0.7, HALF_L * 2.0 + 5.0), Vector3(0, -0.42, 0), Color(0.115, 0.185, 0.125), Vector3.ZERO, 1.0)
 
 func _build_river() -> void:
 	var water := Build.mat(Color(0.10, 0.38, 0.68), 0.12, 0.35)
@@ -133,12 +133,12 @@ func _build_bridges() -> void:
 func _build_walls() -> void:
 	var stone := Color(0.30, 0.31, 0.36)
 	var dark := Color(0.17, 0.18, 0.22)
-	# невысокий бортик вокруг арены — не отбрасывает тень на поле
+	# каменный цоколь по краю арены
 	for side in [-1.0, 1.0]:
-		var x: float = float(side) * (HALF_W + 0.55)
-		Build.box(self, Vector3(1.1, 0.46, HALF_L * 2.0 + 2.2), Vector3(x, 0.23, 0), stone, Vector3.ZERO, 0.95)
-		var z2: float = float(side) * (HALF_L + 0.55)
-		Build.box(self, Vector3(HALF_W * 2.0 + 2.2, 0.46, 1.1), Vector3(0, 0.23, z2), stone, Vector3.ZERO, 0.95)
+		var x: float = float(side) * (HALF_W + 0.35)
+		Build.box(self, Vector3(0.9, 0.62, HALF_L * 2.0 + 2.0), Vector3(x, 0.31, 0), stone, Vector3.ZERO, 0.95)
+		var z2: float = float(side) * (HALF_L + 0.35)
+		Build.box(self, Vector3(HALF_W * 2.0 + 2.0, 0.62, 0.9), Vector3(0, 0.31, z2), stone, Vector3.ZERO, 0.95)
 	# тёмный внешний обод
 	for side in [-1.0, 1.0]:
 		var x: float = float(side) * (HALF_W + 1.6)
