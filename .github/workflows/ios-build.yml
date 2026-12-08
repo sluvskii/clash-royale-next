@@ -34,21 +34,45 @@ jobs:
           chmod +x /usr/local/bin/godot
           godot --version
 
-      - name: Import project (parse all scripts)
+      - name: Parse check + import
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -o pipefail
-          godot --headless --path . --import 2>&1 | tee import.log
-          if grep -qE "SCRIPT ERROR|Parse Error" import.log; then
-            echo "::error::Ошибки в GDScript — см. лог выше"
+          godot --headless --path . --import > import.log 2>&1 || true
+          : > check.log
+          for f in scripts/*.gd; do
+            echo "--- $f ---" >> check.log
+            godot --headless --path . --check-only --script "res://$f" >> check.log 2>&1 || true
+          done
+          echo "===== IMPORT LOG ====="
+          cat import.log
+          echo "===== CHECK LOG ====="
+          cat check.log
+          if grep -qE "SCRIPT ERROR|Parse Error|ERROR:" import.log check.log; then
+            {
+              echo "### Ошибки GDScript / импорта"
+              echo
+              echo '```'
+              grep -B2 -A4 -E "SCRIPT ERROR|Parse Error|ERROR:" import.log check.log | head -250
+              echo '```'
+            } > report.md
+            cat report.md >> "$GITHUB_STEP_SUMMARY"
+            gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/comments" \
+              -f body="$(cat report.md)" >/dev/null 2>&1 || echo "не удалось отправить отчёт"
+            grep -m 8 -E "SCRIPT ERROR|Parse Error|ERROR:" import.log check.log | while read -r line; do
+              echo "::error::$line"
+            done
             exit 1
           fi
 
-      - name: Run game headless for 120 frames
+      - name: Run game headless (120 frames)
         run: |
           set -o pipefail
-          godot --headless --path . --quit-after 120 2>&1 | tee run.log
-          if grep -qE "SCRIPT ERROR|Parse Error|Invalid call|Nonexistent function" run.log; then
-            echo "::error::Ошибка во время выполнения — см. лог выше"
+          godot --headless --path . --quit-after 120 > run.log 2>&1 || true
+          tail -n 80 run.log
+          if grep -qE "SCRIPT ERROR|Parse Error|Nonexistent function|Invalid call" run.log; then
+            echo "::error::Ошибки во время выполнения"
             exit 1
           fi
 
