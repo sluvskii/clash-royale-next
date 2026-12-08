@@ -72,10 +72,15 @@ func _build_world() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 0.55
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.10, 0.16, 0.24)
+	env.fog_light_energy = 0.6
+	env.fog_density = 0.010
+	env.fog_sky_affect = 0.2
 	env.adjustment_enabled = true
 	env.adjustment_brightness = 1.02
 	env.adjustment_contrast = 1.12
-	env.adjustment_saturation = 1.22
+	env.adjustment_saturation = 1.10
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -106,8 +111,8 @@ func _build_world() -> void:
 	camera = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = 35.0
-	camera.position = Vector3(0, 26, 16.2)
-	camera.rotation_degrees = Vector3(-58, 0, 0)
+	camera.position = Vector3(0, 26, 23.3)
+	camera.rotation_degrees = Vector3(-50, 0, 0)
 	camera.current = true
 	add_child(camera)
 	_fit_camera()
@@ -117,13 +122,13 @@ func _fit_camera() -> void:
 	# держим арену целиком по ширине на любом соотношении сторон (iPhone 19.5:9 и т.п.)
 	var vp := get_viewport().get_visible_rect().size
 	var aspect := vp.x / maxf(vp.y, 1.0)
-	camera.size = clampf(maxf(33.0, 18.6 / maxf(aspect, 0.2)), 33.0, 48.0)
+	camera.size = clampf(maxf(36.0, 17.6 / maxf(aspect, 0.2)), 36.0, 50.0)
 	# компенсируем «съеденное» safe area, чтобы арена осталась по центру свободной зоны
 	var shift_px := 0.0
 	if hud != null:
 		shift_px = (hud.top_inset - hud.bottom_inset) * 0.5
 	var units := shift_px * camera.size / maxf(vp.y, 1.0)
-	camera.position = Vector3(0, 26, 16.2) + camera.basis.y * units
+	camera.position = Vector3(0, 26, 23.3) + camera.basis.y * units
 
 func _build_deploy_zone() -> void:
 	var plane := PlaneMesh.new()

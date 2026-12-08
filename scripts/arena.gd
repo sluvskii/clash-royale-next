@@ -16,6 +16,7 @@ func build() -> void:
 	_build_river()
 	_build_bridges()
 	_build_walls()
+	_build_backdrop()
 	_build_decor()
 
 func _build_ground() -> void:
@@ -24,9 +25,9 @@ func _build_ground() -> void:
 shader_type spatial;
 render_mode cull_back, diffuse_burley;
 
-uniform vec3 grass_dark : source_color = vec3(0.125, 0.290, 0.140);
-uniform vec3 grass_light : source_color = vec3(0.215, 0.455, 0.205);
-uniform vec3 grass_worn : source_color = vec3(0.255, 0.390, 0.190);
+uniform vec3 grass_dark : source_color = vec3(0.088, 0.205, 0.110);
+uniform vec3 grass_light : source_color = vec3(0.150, 0.320, 0.155);
+uniform vec3 grass_worn : source_color = vec3(0.185, 0.275, 0.140);
 uniform float scale_a = 0.55;
 uniform float scale_b = 3.1;
 
@@ -87,8 +88,8 @@ void fragment() {
 	add_child(mi)
 
 	# Тёмная платформа под всей ареной — вместо "неба" по краям кадра
-	Build.box(self, Vector3(90.0, 2.0, 90.0), Vector3(0, -1.05, 0), Color(0.085, 0.115, 0.105), Vector3.ZERO, 1.0)
-	Build.box(self, Vector3(HALF_W * 2.0 + 5.0, 0.7, HALF_L * 2.0 + 5.0), Vector3(0, -0.42, 0), Color(0.115, 0.185, 0.125), Vector3.ZERO, 1.0)
+	Build.box(self, Vector3(90.0, 2.0, 90.0), Vector3(0, -1.05, 0), Color(0.050, 0.072, 0.078), Vector3.ZERO, 1.0)
+	Build.box(self, Vector3(HALF_W * 2.0 + 5.0, 0.7, HALF_L * 2.0 + 5.0), Vector3(0, -0.42, 0), Color(0.075, 0.120, 0.090), Vector3.ZERO, 1.0)
 
 func _build_river() -> void:
 	var water := Build.mat(Color(0.10, 0.38, 0.68), 0.12, 0.35)
@@ -178,6 +179,23 @@ func _build_walls() -> void:
 			var pz: float = float(sz) * (HALF_L + 1.6)
 			Build.cylinder(self, 0.34, 0.4, 1.2, Vector3(px, 0.6, pz), stone, Vector3.ZERO, 10)
 			Build.sphere(self, 0.2, Vector3(px, 1.28, pz), Color(1.0, 0.76, 0.20))
+
+func _build_backdrop() -> void:
+	# тёмная «стена леса» по дальнему краю — чтобы за ареной не было пустоты
+	var far_z := -HALF_L - 7.0
+	for i in 22:
+		var x := -26.0 + float(i) * 2.4
+		var h := 6.0 + sin(float(i) * 1.7) * 2.5
+		var tree := Build.cone(self, 2.2, h, Vector3(x, h * 0.5 - 0.6, far_z - absf(x) * 0.22), Color(0.045, 0.095, 0.075))
+		tree.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# ближе — несколько крупных деревьев у боков
+	for i in 8:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var tx: float = float(side) * (HALF_W + 4.0 + float(i % 3) * 2.2)
+		var tz := -HALF_L + 2.0 + float(i) * 2.6
+		var th := 5.0 + float(i % 4) * 1.6
+		var t2 := Build.cone(self, 1.9, th, Vector3(tx, th * 0.5 - 0.3, tz), Color(0.055, 0.115, 0.085))
+		t2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _build_decor() -> void:
 	var rng := RandomNumberGenerator.new()

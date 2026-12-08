@@ -3,8 +3,8 @@ class_name Tower
 
 ## Башни: круглые, с конической крышей, зубцами и знаменем команды.
 
-const STONE := Color(0.545, 0.525, 0.545)
-const STONE_LIGHT := Color(0.68, 0.66, 0.66)
+const STONE := Color(0.455, 0.440, 0.470)
+const STONE_LIGHT := Color(0.60, 0.585, 0.60)
 const STONE_DARK := Color(0.36, 0.35, 0.39)
 const GOLD := Color(1.0, 0.78, 0.22)
 const DARK_HOLE := Color(0.10, 0.09, 0.13)
