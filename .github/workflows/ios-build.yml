@@ -15,7 +15,7 @@ env:
   APP_NAME: "CrownRush"
 
 jobs:
-  # Быстрая проверка GDScript и запуска на Linux — чтобы не жечь macOS-минуты.
+  # Быстрая проверка GDScript на Linux — чтобы не жечь macOS-минуты.
   smoke-test:
     name: Smoke test (GDScript)
     runs-on: ubuntu-latest
@@ -57,7 +57,6 @@ jobs:
               grep -B2 -A4 -E "SCRIPT ERROR|Parse Error|ERROR:" import.log check.log | head -250
               echo '```'
             } > report.md
-            cat report.md >> "$GITHUB_STEP_SUMMARY"
             gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/comments" \
               -f body="$(cat report.md)" >/dev/null 2>&1 || echo "не удалось отправить отчёт"
             grep -m 8 -E "SCRIPT ERROR|Parse Error|ERROR:" import.log check.log | while read -r line; do
@@ -67,11 +66,22 @@ jobs:
           fi
 
       - name: Run game headless (120 frames)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -o pipefail
           godot --headless --path . --quit-after 120 > run.log 2>&1 || true
           tail -n 80 run.log
           if grep -qE "SCRIPT ERROR|Parse Error|Nonexistent function|Invalid call" run.log; then
+            {
+              echo "### Ошибки во время выполнения"
+              echo
+              echo '```'
+              grep -B2 -A4 -E "SCRIPT ERROR|Parse Error|Nonexistent function|Invalid call" run.log | head -200
+              echo '```'
+            } > report.md
+            gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/comments" \
+              -f body="$(cat report.md)" >/dev/null 2>&1 || true
             echo "::error::Ошибки во время выполнения"
             exit 1
           fi
@@ -79,8 +89,8 @@ jobs:
   ios:
     name: iOS IPA (unsigned)
     needs: smoke-test
-    runs-on: macos-14
-    timeout-minutes: 45
+    runs-on: macos-15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -91,44 +101,41 @@ jobs:
           unzip -q godot.zip -d godot_bin
           sudo cp -R godot_bin/Godot.app /Applications/
           sudo xattr -rd com.apple.quarantine /Applications/Godot.app || true
+          echo "GODOT_PATH=/Applications/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
           /Applications/Godot.app/Contents/MacOS/Godot --version
-          echo "GODOT=/Applications/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
 
       - name: Install export templates
         run: |
           set -e
           curl -sL -o templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
-          mkdir -p "/tmp/tpl"
+          mkdir -p /tmp/tpl
           unzip -q templates.tpz -d /tmp/tpl
           TPL_DIR="$HOME/Library/Application Support/Godot/export_templates"
           mkdir -p "$TPL_DIR"
           rm -rf "$TPL_DIR/4.3.stable"
           mv /tmp/tpl/templates "$TPL_DIR/4.3.stable"
-          ls "$TPL_DIR/4.3.stable" | head -20
+          ls "$TPL_DIR/4.3.stable"
 
       - name: Import project
         run: |
-          set -o pipefail
-          "$GODOT" --headless --path . --import 2>&1 | tail -n 40
+          "$GODOT_PATH" --headless --path . --import 2>&1 | tail -n 40
 
       - name: Export Xcode project
         run: |
           set -e
           mkdir -p build/ios
-          "$GODOT" --headless --path . --export-release "iOS" "build/ios/${APP_NAME}.xcodeproj" 2>&1 | tail -n 60
-          echo "--- экспортированные файлы ---"
-          ls -la build/ios | head -30
+          set -o pipefail
+          "$GODOT_PATH" --headless --path . --export-release "iOS" "build/ios/${APP_NAME}.xcodeproj" 2>&1 | tee export.log | tail -n 60
+          echo "--- build/ios ---"
+          ls -la build/ios | head -40
 
       - name: Build unsigned .app
         run: |
           set -euo pipefail
           PROJ="build/ios/${APP_NAME}.xcodeproj"
-          if [ ! -d "$PROJ" ]; then
-            echo "::error::Xcode-проект не создан"
-            exit 1
-          fi
-          xcodebuild -list -project "$PROJ"
-          SCHEME=$(xcodebuild -list -project "$PROJ" | awk '/Schemes:/{flag=1;next}/^$/{flag=0}flag{gsub(/^[ \t]+/,"");print;exit}')
+          test -d "$PROJ"
+          xcodebuild -list -project "$PROJ" | tee list.log
+          SCHEME=$(awk '/Schemes:/{flag=1;next}/^$/{flag=0}flag{gsub(/^[ \t]+/,"");print;exit}' list.log)
           echo "Схема: $SCHEME"
           set +e
           xcodebuild \
@@ -145,7 +152,7 @@ jobs:
             build > xcodebuild.log 2>&1
           STATUS=$?
           set -e
-          tail -n 80 xcodebuild.log
+          tail -n 60 xcodebuild.log
           if [ $STATUS -ne 0 ]; then
             echo "::error::xcodebuild упал (код $STATUS)"
             grep -iE "error:" xcodebuild.log | head -20 || true
@@ -156,11 +163,8 @@ jobs:
         run: |
           set -euo pipefail
           APP=$(find build/dd/Build/Products -maxdepth 2 -name "*.app" | head -n 1)
-          echo "Найдено приложение: $APP"
-          if [ -z "$APP" ]; then
-            echo "::error::.app не найден"
-            exit 1
-          fi
+          echo "Приложение: $APP"
+          test -n "$APP"
           rm -rf build/ipa
           mkdir -p build/ipa/Payload
           cp -R "$APP" build/ipa/Payload/
@@ -168,7 +172,7 @@ jobs:
           zip -qry "../${APP_NAME}.ipa" Payload
           cd ../..
           ls -lh "build/${APP_NAME}.ipa"
-          unzip -l "build/${APP_NAME}.ipa" | head -20
+          unzip -l "build/${APP_NAME}.ipa" | head -n 15
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
@@ -188,3 +192,20 @@ jobs:
             --title "Crown Rush $TAG" \
             --notes "Неподписанный .ipa — устанавливается через AltStore / Sideloadly." \
             --latest=false || true
+
+      - name: Report failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "### iOS сборка упала"
+            echo
+            echo '```'
+            tail -n 80 export.log 2>/dev/null || true
+            echo '--- xcodebuild ---'
+            grep -iE "error|warning: .*icon" xcodebuild.log 2>/dev/null | head -60 || true
+            echo '```'
+          } > report.md
+          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/comments" \
+            -f body="$(cat report.md)" >/dev/null 2>&1 || true
