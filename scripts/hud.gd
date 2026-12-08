@@ -326,11 +326,17 @@ func _build_menu() -> void:
 
 	var bg := ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color(0.03, 0.04, 0.09, 0.90)
+	bg.color = Color(0.03, 0.05, 0.12, 0.55)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu_root.add_child(bg)
 
 	# декоративные полосы
+	var band := ColorRect.new()
+	band.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	band.color = Color(0.02, 0.03, 0.08, 0.45)
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu_root.add_child(band)
+
 	var stripe := ColorRect.new()
 	stripe.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	stripe.offset_bottom = 8
