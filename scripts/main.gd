@@ -98,7 +98,7 @@ func _build_world() -> void:
 	camera = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = 35.0
-	camera.position = Vector3(0, 26, 16.6)
+	camera.position = Vector3(0, 26, 16.2)
 	camera.rotation_degrees = Vector3(-58, 0, 0)
 	camera.current = true
 	add_child(camera)

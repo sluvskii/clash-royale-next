@@ -3,6 +3,8 @@ class_name Unit
 
 ## Модели юнитов строятся кодом: чиби-персонажи с оружием, шлемами и плащами.
 
+var head_h: float = 1.8
+
 const SKIN := Color(0.98, 0.80, 0.64)
 const SKIN_DARK := Color(0.88, 0.68, 0.52)
 const STEEL := Color(0.72, 0.76, 0.84)
@@ -16,7 +18,7 @@ func build_body(visual: String, scale_mul: float, bar_w: float, card_color: Colo
 	attack_root = Node3D.new()
 	attack_root.name = "AttackRoot"
 	body_root.add_child(attack_root)
-	var total := scale_mul * 1.45
+	var total := scale_mul * 1.55
 	body_root.scale = Vector3.ONE * total
 
 	# кольцо команды — сразу видно, чей юнит
@@ -35,7 +37,7 @@ func build_body(visual: String, scale_mul: float, bar_w: float, card_color: Colo
 		"skeleton": _skeleton()
 		"musketeer": _musketeer(accent)
 		_: _knight(accent)
-	_build_hp_bar(bar_w, 1.62 * total + 0.30, 0.13)
+	_build_hp_bar(bar_w, (head_h + 0.22) * total, 0.13)
 
 # ------------------------------------------------------------------ общие части
 
@@ -74,6 +76,7 @@ func _staff(pos: Vector3, orb_color: Color) -> void:
 # ------------------------------------------------------------------ персонажи
 
 func _knight(accent: Color) -> void:
+	head_h = 1.85
 	_legs(Color(0.28, 0.30, 0.40))
 	_torso(accent, 0.56)
 	_head()
@@ -87,6 +90,7 @@ func _knight(accent: Color) -> void:
 	_sword(Vector3(0.42, 0.82, 0.1), Vector3(0, 0, -12))
 
 func _archer(accent: Color) -> void:
+	head_h = 1.87
 	_legs(Color(0.24, 0.36, 0.26))
 	_torso(accent, 0.46)
 	_head(Color(0.99, 0.82, 0.68), 0.24)
@@ -102,6 +106,7 @@ func _archer(accent: Color) -> void:
 	Build.box(attack_root, Vector3(0.03, 0.26, 0.03), Vector3(-0.26, 1.3, -0.3), Color(0.95, 0.3, 0.28))
 
 func _goblin() -> void:
+	head_h = 1.40
 	var skin := Color(0.38, 0.70, 0.22)
 	_legs(Color(0.28, 0.24, 0.20))
 	Build.capsule(attack_root, 0.28, 0.6, Vector3(0, 0.62, 0), Color(0.55, 0.32, 0.18))
@@ -120,6 +125,7 @@ func _goblin() -> void:
 	Build.cylinder(attack_root, 0.3, 0.31, 0.12, Vector3(0, 0.36, 0), Color(0.72, 0.28, 0.22))
 
 func _giant(accent: Color) -> void:
+	head_h = 1.85
 	_legs(Color(0.42, 0.30, 0.20))
 	Build.capsule(attack_root, 0.46, 0.95, Vector3(0, 0.86, 0), Color(0.86, 0.62, 0.40))
 	_belt(Color(0.35, 0.28, 0.22))
@@ -141,6 +147,7 @@ func _belt(color: Color) -> void:
 	Build.box(attack_root, Vector3(0.16, 0.16, 0.06), Vector3(0, 0.55, 0.44), Color(0.9, 0.75, 0.28))
 
 func _wizard() -> void:
+	head_h = 2.05
 	var robe := Color(0.30, 0.34, 0.72)
 	# мантия
 	Build.cylinder(attack_root, 0.26, 0.5, 0.95, Vector3(0, 0.48, 0), robe)
@@ -156,6 +163,7 @@ func _wizard() -> void:
 	_shoulders(Color(0.26, 0.28, 0.62), 0.14)
 
 func _skeleton() -> void:
+	head_h = 1.28
 	# рёбра
 	Build.capsule(attack_root, 0.18, 0.5, Vector3(0, 0.62, 0), BONE)
 	for i in 3:
@@ -171,6 +179,7 @@ func _skeleton() -> void:
 	Build.box(attack_root, Vector3(0.05, 0.42, 0.04), Vector3(0.28, 0.62, 0.1), BONE, Vector3(0, 0, -20))
 
 func _musketeer(accent: Color) -> void:
+	head_h = 1.62
 	_legs(Color(0.26, 0.28, 0.38))
 	_torso(accent, 0.48)
 	_head(Color(0.99, 0.84, 0.70), 0.25)
