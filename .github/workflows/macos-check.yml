@@ -1,5 +1,8 @@
 name: macOS sanity
-on: workflow_dispatch
+on:
+  push:
+    branches: ["arena/**"]
+  workflow_dispatch
 jobs:
   mac14:
     runs-on: macos-14
