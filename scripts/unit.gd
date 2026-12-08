@@ -16,7 +16,8 @@ func build_body(visual: String, scale_mul: float, bar_w: float, card_color: Colo
 	attack_root = Node3D.new()
 	attack_root.name = "AttackRoot"
 	body_root.add_child(attack_root)
-	body_root.scale = Vector3.ONE * scale_mul
+	var total := scale_mul * 1.45
+	body_root.scale = Vector3.ONE * total
 	bob_base = 0.0
 	var accent: Color = team_color.lerp(card_color, 0.5)
 	match visual:
@@ -27,7 +28,7 @@ func build_body(visual: String, scale_mul: float, bar_w: float, card_color: Colo
 		"skeleton": _skeleton()
 		"musketeer": _musketeer(accent)
 		_: _knight(accent)
-	_build_hp_bar(bar_w, 1.72 * scale_mul + 0.42, 0.15)
+	_build_hp_bar(bar_w, 1.78 * total + 0.34, 0.13)
 
 # ------------------------------------------------------------------ общие части
 

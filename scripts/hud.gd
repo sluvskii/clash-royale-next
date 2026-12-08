@@ -306,7 +306,7 @@ func _build_menu() -> void:
 
 	var bg := ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color(0.04, 0.05, 0.12, 0.97)
+	bg.color = Color(0.03, 0.04, 0.09, 0.90)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu_root.add_child(bg)
 

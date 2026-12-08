@@ -3,9 +3,9 @@ class_name Tower
 
 ## Башни: принцессы (по 2 на сторону) и королевская.
 
-const STONE := Color(0.74, 0.76, 0.82)
-const STONE_DARK := Color(0.52, 0.55, 0.64)
-const GOLD := Color(0.98, 0.80, 0.30)
+const STONE := Color(0.40, 0.43, 0.51)
+const STONE_DARK := Color(0.26, 0.29, 0.36)
+const GOLD := Color(1.0, 0.76, 0.20)
 
 func build_tower(king: bool, bar_w: float) -> void:
 	body_root = Node3D.new()
@@ -22,7 +22,7 @@ func build_tower(king: bool, bar_w: float) -> void:
 	attack_root.name = "AttackRoot"
 	scaled.add_child(attack_root)
 
-	var trim: Color = team_color.lerp(Color.WHITE, 0.12)
+	var trim: Color = team_color
 
 	# основание
 	Build.cylinder(attack_root, 1.5, 1.62, 0.5, Vector3(0, 0.25, 0), STONE_DARK)
@@ -63,17 +63,17 @@ func build_tower(king: bool, bar_w: float) -> void:
 		Build.sphere(attack_root, 0.15, Vector3(0, top_y + 1.45, 0), GOLD)
 
 	# дверь и окна
-	Build.box(attack_root, Vector3(0.62, 0.92, 0.12), Vector3(0, 0.98, 0.95), Color(0.28, 0.20, 0.14))
-	Build.cylinder(attack_root, 0.31, 0.31, 0.12, Vector3(0, 1.44, 0.95), Color(0.28, 0.20, 0.14), Vector3(90, 0, 0))
+	Build.box(attack_root, Vector3(0.62, 0.92, 0.12), Vector3(0, 0.98, 0.95), Color(0.14, 0.10, 0.07))
+	Build.cylinder(attack_root, 0.31, 0.31, 0.12, Vector3(0, 1.44, 0.95), Color(0.14, 0.10, 0.07), Vector3(90, 0, 0))
 	for sx in [-1.0, 1.0]:
-		Build.box(attack_root, Vector3(0.28, 0.42, 0.1), Vector3(float(sx) * 0.6, body_y + 0.35, 0.98), Color(0.16, 0.18, 0.26))
+		Build.box(attack_root, Vector3(0.28, 0.42, 0.1), Vector3(float(sx) * 0.6, body_y + 0.35, 0.98), Color(0.10, 0.12, 0.18))
 	# знамя
 	Build.box(attack_root, Vector3(0.9, 1.1, 0.06), Vector3(0, body_y - 0.15, -0.99), trim)
 	Build.box(attack_root, Vector3(0.55, 0.2, 0.05), Vector3(0, body_y + 0.1, -1.02), GOLD)
 	# светящееся кольцо команды
-	var ring_mat := Build.mat_glow(team_color, 1.6)
+	var ring_mat := Build.mat_glow(team_color.darkened(0.25), 0.45)
 	var ring := Build.cylinder_m(attack_root, 1.78, 1.78, 0.05, Vector3(0, 0.06, 0), ring_mat, Vector3.ZERO, 24)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-	var bar_y := (top_y + 1.55) * s
+	var bar_y := (top_y + 1.42) * s
 	_build_hp_bar(bar_w, bar_y, 0.2)

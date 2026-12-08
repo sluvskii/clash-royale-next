@@ -58,24 +58,24 @@ func _build_world() -> void:
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sm := ProceduralSkyMaterial.new()
-	sm.sky_top_color = Color(0.16, 0.30, 0.62)
-	sm.sky_horizon_color = Color(0.58, 0.72, 0.94)
-	sm.ground_bottom_color = Color(0.14, 0.26, 0.20)
-	sm.ground_horizon_color = Color(0.42, 0.56, 0.64)
+	sm.sky_top_color = Color(0.07, 0.13, 0.32)
+	sm.sky_horizon_color = Color(0.20, 0.32, 0.60)
+	sm.ground_bottom_color = Color(0.05, 0.10, 0.09)
+	sm.ground_horizon_color = Color(0.12, 0.20, 0.28)
 	sm.sun_angle_max = 20.0
 	sky.sky_material = sm
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 1.0
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.ambient_light_energy = 0.30
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-48, -40, 0)
-	sun.light_energy = 1.3
-	sun.light_color = Color(1.0, 0.96, 0.88)
+	sun.rotation_degrees = Vector3(-56, -34, 0)
+	sun.light_energy = 1.05
+	sun.light_color = Color(1.0, 0.94, 0.84)
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 70.0
@@ -83,15 +83,15 @@ func _build_world() -> void:
 	add_child(sun)
 
 	var fill := DirectionalLight3D.new()
-	fill.rotation_degrees = Vector3(-28, 140, 0)
-	fill.light_energy = 0.35
-	fill.light_color = Color(0.62, 0.74, 1.0)
+	fill.rotation_degrees = Vector3(-30, 148, 0)
+	fill.light_energy = 0.18
+	fill.light_color = Color(0.42, 0.60, 1.0)
 	add_child(fill)
 
 	camera = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 36.0
-	camera.position = Vector3(0, 26, 18)
+	camera.size = 35.0
+	camera.position = Vector3(0, 26, 19.2)
 	camera.rotation_degrees = Vector3(-58, 0, 0)
 	camera.current = true
 	add_child(camera)
@@ -314,7 +314,7 @@ func _spawn_units(team: int, key: String, pos: Vector3) -> void:
 	for i in count:
 		var u := Unit.new()
 		u.setup(self, team, key)
-		u.build_body(visual, scl, 1.15, col)
+		u.build_body(visual, scl, 1.0, col)
 		var off: Vector3 = offsets[i]
 		var p := pos + off
 		p.x = clampf(p.x, -Arena.HALF_W + 1.0, Arena.HALF_W - 1.0)

@@ -24,9 +24,9 @@ func _build_ground() -> void:
 shader_type spatial;
 render_mode cull_back, diffuse_burley;
 
-uniform vec3 color_a : source_color = vec3(0.20, 0.53, 0.27);
-uniform vec3 color_b : source_color = vec3(0.24, 0.60, 0.31);
-uniform float cell = 1.4;
+uniform vec3 color_a : source_color = vec3(0.115, 0.30, 0.145);
+uniform vec3 color_b : source_color = vec3(0.135, 0.34, 0.165);
+uniform float cell = 2.0;
 
 varying vec3 wpos;
 
@@ -38,7 +38,7 @@ void fragment() {
 	float c = mod(floor(wpos.x / cell) + floor(wpos.z / cell), 2.0);
 	vec3 base = mix(color_a, color_b, c);
 	float v = sin(wpos.x * 3.1) * sin(wpos.z * 2.7);
-	base += v * 0.012;
+	base += v * 0.008;
 	ALBEDO = base;
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.15;
@@ -57,8 +57,9 @@ void fragment() {
 	mi.position = Vector3(0, 0, 0)
 	add_child(mi)
 
-	# Тёмный бордюр-подложка
-	Build.box(self, Vector3(HALF_W * 2.0 + 3.0, 0.6, HALF_L * 2.0 + 3.0), Vector3(0, -0.34, 0), Color(0.10, 0.22, 0.16), Vector3.ZERO, 1.0)
+	# Тёмная платформа под всей ареной — вместо "неба" по краям кадра
+	Build.box(self, Vector3(76.0, 2.0, 76.0), Vector3(0, -1.05, 0), Color(0.045, 0.075, 0.085), Vector3.ZERO, 1.0)
+	Build.box(self, Vector3(HALF_W * 2.0 + 4.2, 0.7, HALF_L * 2.0 + 4.2), Vector3(0, -0.3, 0), Color(0.075, 0.145, 0.10), Vector3.ZERO, 1.0)
 
 func _build_river() -> void:
 	var water := Build.mat(Color(0.10, 0.38, 0.68), 0.12, 0.35)
@@ -67,8 +68,8 @@ func _build_river() -> void:
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
 
-uniform vec3 deep : source_color = vec3(0.06, 0.26, 0.52);
-uniform vec3 shallow : source_color = vec3(0.16, 0.52, 0.80);
+uniform vec3 deep : source_color = vec3(0.03, 0.14, 0.33);
+uniform vec3 shallow : source_color = vec3(0.09, 0.34, 0.60);
 uniform float speed = 0.35;
 
 varying vec3 wpos;
@@ -94,7 +95,7 @@ void fragment() {
 	water_box.name = "Water"
 
 	# Пенная кромка
-	var foam := Color(0.86, 0.96, 1.0)
+	var foam := Color(0.55, 0.72, 0.86)
 	for sx in [-1.0, 1.0]:
 		var zz: float = float(sx) * (RIVER - 0.06)
 		Build.box(self, Vector3(HALF_W * 2.0, 0.12, 0.22), Vector3(0, 0.16, zz), foam, Vector3.ZERO, 0.5)
@@ -106,29 +107,29 @@ void fragment() {
 		var side := 1.0 if i % 2 == 0 else -1.0
 		var z := side * (RIVER + rng.randf_range(0.15, 0.55))
 		var s := rng.randf_range(0.14, 0.3)
-		Build.sphere(self, s, Vector3(x, 0.1, z), Color(0.42, 0.45, 0.5), Vector3.ZERO, 0.95)
+		Build.sphere(self, s, Vector3(x, 0.1, z), Color(0.26, 0.29, 0.34), Vector3.ZERO, 0.95)
 
 func _build_bridges() -> void:
 	for bx in BRIDGES:
 		var x: float = float(bx)
-		Build.box(self, Vector3(3.4, 0.34, RIVER * 2.0 + 0.9), Vector3(x, 0.16, 0), Color(0.52, 0.34, 0.18), Vector3.ZERO, 0.85)
+		Build.box(self, Vector3(3.4, 0.34, RIVER * 2.0 + 0.9), Vector3(x, 0.16, 0), Color(0.34, 0.22, 0.12), Vector3.ZERO, 0.85)
 		# доски
 		for i in 5:
 			var zz := -RIVER + 0.45 + i * ((RIVER * 2.0 - 0.9) / 4.0)
-			Build.box(self, Vector3(3.1, 0.06, 0.2), Vector3(x, 0.34, zz), Color(0.64, 0.44, 0.24), Vector3.ZERO, 0.9)
+			Build.box(self, Vector3(3.1, 0.06, 0.2), Vector3(x, 0.34, zz), Color(0.44, 0.29, 0.16), Vector3.ZERO, 0.9)
 		# перила
 		for side in [-1.0, 1.0]:
-			Build.box(self, Vector3(0.14, 0.6, RIVER * 2.0 + 1.2), Vector3(x + float(side) * 1.62, 0.55, 0), Color(0.58, 0.40, 0.22), Vector3.ZERO, 0.85)
+			Build.box(self, Vector3(0.14, 0.6, RIVER * 2.0 + 1.2), Vector3(x + float(side) * 1.62, 0.55, 0), Color(0.38, 0.25, 0.14), Vector3.ZERO, 0.85)
 		# столбы
 		for zz in [-RIVER - 0.4, 0.0, RIVER + 0.4]:
 			for side in [-1.0, 1.0]:
-				Build.box(self, Vector3(0.22, 0.8, 0.22), Vector3(x + float(side) * 1.62, 0.6, float(zz)), Color(0.42, 0.28, 0.15), Vector3.ZERO, 0.9)
+				Build.box(self, Vector3(0.22, 0.8, 0.22), Vector3(x + float(side) * 1.62, 0.6, float(zz)), Color(0.26, 0.17, 0.10), Vector3.ZERO, 0.9)
 		# флажки на перилах
 		Build.box(self, Vector3(0.5, 0.3, 0.04), Vector3(x - 1.62, 0.95, -RIVER - 0.4), Color(0.95, 0.80, 0.25))
 
 func _build_walls() -> void:
-	var stone := Color(0.55, 0.58, 0.66)
-	var dark := Color(0.40, 0.43, 0.52)
+	var stone := Color(0.30, 0.33, 0.41)
+	var dark := Color(0.18, 0.21, 0.28)
 	# боковые стены
 	for side in [-1.0, 1.0]:
 		var x: float = float(side) * (HALF_W + 0.8)
@@ -163,17 +164,17 @@ func _build_decor() -> void:
 		var side := 1.0 if i % 2 == 0 else -1.0
 		var x: float = float(side) * rng.randf_range(HALF_W - 1.2, HALF_W - 0.4)
 		var z := rng.randf_range(-HALF_L + 1.5, HALF_L - 1.5)
-		Build.sphere(self, rng.randf_range(0.35, 0.55), Vector3(x, 0.22, z), Color(0.16, 0.45, 0.24))
+		Build.sphere(self, rng.randf_range(0.35, 0.55), Vector3(x, 0.22, z), Color(0.10, 0.26, 0.15))
 
 func _tree(pos: Vector3, s: float) -> void:
 	var root := Node3D.new()
 	root.position = pos
 	root.scale = Vector3(s, s, s)
 	add_child(root)
-	Build.cylinder(root, 0.16, 0.24, 1.1, Vector3(0, 0.55, 0), Color(0.35, 0.24, 0.14))
-	Build.cone(root, 0.95, 1.4, Vector3(0, 1.5, 0), Color(0.13, 0.42, 0.22))
-	Build.cone(root, 0.72, 1.15, Vector3(0, 2.3, 0), Color(0.17, 0.50, 0.26))
-	Build.cone(root, 0.48, 0.9, Vector3(0, 2.95, 0), Color(0.21, 0.58, 0.30))
+	Build.cylinder(root, 0.16, 0.24, 1.1, Vector3(0, 0.55, 0), Color(0.24, 0.16, 0.10))
+	Build.cone(root, 0.95, 1.4, Vector3(0, 1.5, 0), Color(0.075, 0.24, 0.14))
+	Build.cone(root, 0.72, 1.15, Vector3(0, 2.3, 0), Color(0.10, 0.29, 0.16))
+	Build.cone(root, 0.48, 0.9, Vector3(0, 2.95, 0), Color(0.13, 0.34, 0.19))
 
 ## Можно ли ставить юнита в точку (x, z) для команды team (0 — игрок, 1 — враг).
 func is_deployable(x: float, z: float, team: int) -> bool:

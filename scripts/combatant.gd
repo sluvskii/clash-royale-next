@@ -3,8 +3,8 @@ class_name Combatant
 
 ## Базовый боец: юнит, башня, что угодно с HP и атакой.
 
-const BLUE := Color(0.30, 0.62, 1.0)
-const RED := Color(1.0, 0.36, 0.32)
+const BLUE := Color(0.20, 0.46, 1.0)
+const RED := Color(1.0, 0.26, 0.22)
 
 var game
 var team: int = 0
@@ -36,6 +36,7 @@ var hp_root: Node3D
 var hp_fill: MeshInstance3D
 var hp_fill_mat: StandardMaterial3D
 var hp_bar_w: float = 1.0
+var hp_bar_h: float = 0.13
 var walk_phase: float = 0.0
 var bob_base: float = 0.0
 var facing_y: float = 0.0
@@ -54,7 +55,7 @@ func setup(p_game, p_team: int, p_card: String) -> void:
 	speed = float(d.get("speed", 2.0))
 	atk_range = float(d.get("atk_range", 1.0))
 	atk_time = float(d.get("atk_time", 1.0))
-	radius = float(d.get("radius", 0.4))
+	radius = float(d.get("radius", 0.4)) * 1.25
 	splash = float(d.get("splash", 0.0))
 	ranged = bool(d.get("ranged", false))
 	projectile_kind = String(d.get("projectile", ""))
@@ -246,20 +247,21 @@ func die() -> void:
 
 # ---------------------------------------------------------------- hp bar
 
-func _build_hp_bar(width: float, y: float, height: float = 0.17) -> void:
+func _build_hp_bar(width: float, y: float, height: float = 0.13) -> void:
 	hp_bar_w = width
+	hp_bar_h = height
 	hp_root = Node3D.new()
 	hp_root.position = Vector3(0, y, 0)
 	add_child(hp_root)
 
-	var bg_mat := Build.mat_flat(Color(0.03, 0.04, 0.07, 0.92))
-	bg_mat.no_depth_test = true
-	var bg := Build.quad(hp_root, Vector2(width + 0.11, height + 0.11), Vector3(0, 0, 0.0), bg_mat)
-	bg.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var border_mat := Build.mat_billboard(Color(0.02, 0.03, 0.05, 0.85))
+	border_mat.render_priority = 1
+	var border := Build.quad(hp_root, Vector2(width + 0.16, height + 0.16), Vector3.ZERO, border_mat)
+	border.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-	hp_fill_mat = Build.mat_flat(team_color)
-	hp_fill_mat.no_depth_test = true
-	hp_fill = Build.quad(hp_root, Vector2(width, height), Vector3(0, 0, 0.02), hp_fill_mat)
+	hp_fill_mat = Build.mat_billboard(team_color)
+	hp_fill_mat.render_priority = 2
+	hp_fill = Build.quad(hp_root, Vector2(width, height), Vector3.ZERO, hp_fill_mat)
 	hp_fill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_update_hp_bar()
 
@@ -270,14 +272,5 @@ func _update_hp_bar() -> void:
 	hp_fill.scale.x = maxf(r, 0.001)
 	hp_fill.position.x = -hp_bar_w * (1.0 - r) * 0.5
 	if hp_fill_mat != null:
-		hp_fill_mat.albedo_color = Color(0.98, 0.30, 0.26).lerp(Color(0.42, 0.96, 0.48), r)
+		hp_fill_mat.albedo_color = Color(0.92, 0.24, 0.22).lerp(Color(0.36, 0.90, 0.42), r)
 
-func _process(_delta: float) -> void:
-	if hp_root == null:
-		return
-	var cam := get_viewport().get_camera_3d()
-	if cam == null:
-		return
-	var c := cam.global_position
-	var yaw := atan2(c.x - global_position.x, c.z - global_position.z)
-	hp_root.global_rotation = Vector3(0.0, yaw, 0.0)
