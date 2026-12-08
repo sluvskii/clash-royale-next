@@ -88,6 +88,11 @@ func _explode() -> void:
 	else:
 		if splash > 0.0:
 			game.splash_damage(team, dest, splash, dmg, null)
+	if game != null:
+		if kind == "fire" or kind == "cannon":
+			game.sfx("boom", -19.0, randf_range(0.95, 1.1))
+		else:
+			game.sfx("hit", -21.0, randf_range(1.0, 1.2))
 	if game != null and game.fx != null:
 		var c := Color(1.0, 0.6, 0.2)
 		if kind == "arrow" or kind == "bullet":

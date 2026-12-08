@@ -190,8 +190,10 @@ func _attack() -> void:
 			target.take_damage(dmg)
 		if splash > 0.0:
 			game.splash_damage(team, target.global_position, splash, dmg * 0.65, self)
-		if game != null and game.fx != null:
-			game.fx.hit_spark(target.global_position + Vector3(0, 0.8, 0), team_color)
+		if game != null:
+			game.sfx("hit", -16.0, randf_range(0.9, 1.18))
+			if game.fx != null:
+				game.fx.hit_spark(target.global_position + Vector3(0, 0.8, 0), team_color)
 
 func _play_attack_anim() -> void:
 	if attack_root == null:
@@ -239,6 +241,8 @@ func die() -> void:
 		game.on_combatant_died(self)
 		if game.fx != null:
 			game.fx.death_burst(global_position + Vector3(0, 0.7, 0), team_color, is_building)
+		if not is_building:
+			game.sfx("poof", -19.0, randf_range(0.9, 1.15))
 	set_physics_process(false)
 	var t := create_tween()
 	t.set_ease(Tween.EASE_IN)

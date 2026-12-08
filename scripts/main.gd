@@ -10,6 +10,7 @@ const ELIXIR_RATE := 1.0 / 2.8
 
 var arena: Arena
 var fx: FX
+var audio: GameAudio
 var hud: GameHUD
 var camera: Camera3D
 
@@ -41,6 +42,8 @@ func _ready() -> void:
 	fx = FX.new()
 	fx.camera = camera
 	add_child(fx)
+	audio = GameAudio.new()
+	add_child(audio)
 	hud = GameHUD.new()
 	add_child(hud)
 	hud.play_pressed.connect(_start_match)
@@ -318,6 +321,7 @@ func _play_card(team: int, index: int, pos: Vector3) -> void:
 
 	if fx != null:
 		fx.hit_spark(pos + Vector3(0, 0.3, 0), Color(0.9, 0.95, 1.0))
+	sfx("deploy", -11.0, randf_range(0.95, 1.06))
 	if team == PLAYER:
 		_refresh_hand()
 
@@ -345,6 +349,7 @@ func _spawn_units(team: int, key: String, pos: Vector3) -> void:
 		t.tween_property(u, "scale", Vector3.ONE, 0.34).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		if fx != null:
 			fx.hit_spark(p + Vector3(0, 0.2, 0), Color(0.85, 0.95, 1.0))
+		sfx("spawn", -16.0, randf_range(0.92, 1.1))
 
 func _formation(count: int) -> Array:
 	var out: Array = []
@@ -392,6 +397,7 @@ func spawn_projectile(src, target, dmg_in: float, splash_in: float, kind: String
 	var from: Vector3 = src.global_position + Vector3(0, h, 0)
 	p.setup(self, from, target, dmg_in, splash_in, kind, int(src.team))
 	add_child(p)
+	sfx("shoot", -17.0, randf_range(0.9, 1.12))
 
 func splash_damage(team: int, pos: Vector3, radius: float, dmg_in: float, exclude) -> void:
 	var victims: Array = []
@@ -449,6 +455,10 @@ func nearest_tower(team: int, from: Vector3):
 			best = t
 	return best
 
+func sfx(key: String, volume_db: float = -12.0, pitch: float = 1.0) -> void:
+	if audio != null:
+		audio.play(key, volume_db, pitch)
+
 func nav_goal(from: Vector3, to: Vector3) -> Vector3:
 	if arena == null:
 		return to
@@ -466,6 +476,8 @@ func on_combatant_died(c) -> void:
 			crowns[PLAYER] += 1
 		else:
 			crowns[ENEMY] += 1
+	if was_building:
+		sfx("boom", -5.0, 0.85)
 	if fx != null:
 		if was_building:
 			fx.tower_explosion(c.global_position + Vector3(0, 1.6, 0), c.team_color)
@@ -492,6 +504,7 @@ func _announce_finish(won: bool) -> void:
 	if state != "ended":
 		return
 	hud.show_end(won, crowns[PLAYER])
+	sfx("coin" if won else "lose", -7.0)
 	if fx != null:
 		fx.flash(Color(1.0, 0.85, 0.4) if won else Color(0.5, 0.3, 0.9), 0.3, 0.5)
 
