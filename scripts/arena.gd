@@ -24,27 +24,53 @@ func _build_ground() -> void:
 shader_type spatial;
 render_mode cull_back, diffuse_burley;
 
-uniform vec3 color_a : source_color = vec3(0.145, 0.355, 0.175);
-uniform vec3 color_b : source_color = vec3(0.165, 0.395, 0.20);
-uniform float cell = 2.0;
+uniform vec3 grass_dark : source_color = vec3(0.105, 0.255, 0.125);
+uniform vec3 grass_light : source_color = vec3(0.185, 0.400, 0.190);
+uniform vec3 grass_worn : source_color = vec3(0.235, 0.360, 0.180);
+uniform float scale_a = 0.55;
+uniform float scale_b = 3.1;
 
 varying vec3 wpos;
+
+float hash21(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = hash21(i);
+	float b = hash21(i + vec2(1.0, 0.0));
+	float c = hash21(i + vec2(0.0, 1.0));
+	float d = hash21(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
-	float c = mod(floor(wpos.x / cell) + floor(wpos.z / cell), 2.0);
-	vec3 base = mix(color_a, color_b, c);
-	float v = sin(wpos.x * 3.1) * sin(wpos.z * 2.7);
-	base += v * 0.006;
+	vec2 p = wpos.xz;
+	float big = vnoise(p * scale_a);
+	float med = vnoise(p * scale_b);
+	float fine = vnoise(p * 11.0);
+
+	vec3 base = mix(grass_dark, grass_light, smoothstep(0.25, 0.85, big * 0.65 + med * 0.35));
+	// вытоптанные пятна
+	float worn = smoothstep(0.62, 0.86, vnoise(p * 0.9 + 17.0));
+	base = mix(base, grass_worn, worn * 0.55);
+	// мелкая крупа
+	base *= 0.94 + fine * 0.12;
+
 	// мягкая виньетка к краям арены
-	float edge = smoothstep(8.0, 13.5, length(vec2(wpos.x * 0.95, wpos.z * 0.62)));
-	base = mix(base, base * 0.72, edge);
+	float edge = smoothstep(8.2, 13.8, length(vec2(p.x * 0.95, p.y * 0.62)));
+	base = mix(base, base * 0.62, edge);
+
 	ALBEDO = base;
-	ROUGHNESS = 0.92;
-	SPECULAR = 0.15;
+	ROUGHNESS = 0.93;
+	SPECULAR = 0.12;
 }
 """
 	ground_mat = ShaderMaterial.new()
