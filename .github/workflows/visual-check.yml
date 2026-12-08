@@ -72,11 +72,25 @@ jobs:
             exit 1
           fi
 
+      - name: Render (iPhone 19.5:9)
+        env:
+          CROWN_SHOTS: "1"
+          CROWN_SHOTS_DIR: "shots_phone"
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          mkdir -p shots_phone
+          xvfb-run -a -s "-screen 0 720x1560x24" \
+            godot --path . --rendering-driver opengl3 --resolution 720x1560 --quit-after 3000 \
+            > render_phone.log 2>&1 || true
+          tail -n 20 render_phone.log || true
+          ls -la shots_phone || true
+
       - name: Commit screenshots
         run: |
           git config user.name "Arena CI"
           git config user.email "ci@arena.ai"
-          git add -A shots
+          git add -A shots shots_phone
           if git diff --cached --quiet; then
             echo "нет новых скриншотов"
           else

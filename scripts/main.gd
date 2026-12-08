@@ -105,6 +105,14 @@ func _build_world() -> void:
 	camera.rotation_degrees = Vector3(-58, 0, 0)
 	camera.current = true
 	add_child(camera)
+	_fit_camera()
+	get_viewport().size_changed.connect(_fit_camera)
+
+func _fit_camera() -> void:
+	# держим арену целиком по ширине на любом соотношении сторон (iPhone 19.5:9 и т.п.)
+	var vp := get_viewport().get_visible_rect().size
+	var aspect := vp.x / maxf(vp.y, 1.0)
+	camera.size = clampf(maxf(34.5, 18.8 / maxf(aspect, 0.2)), 34.5, 48.0)
 
 func _build_deploy_zone() -> void:
 	var plane := PlaneMesh.new()
@@ -661,7 +669,10 @@ func _debug_capture() -> void:
 func _save_shot(shot_name: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
-	var dir := ProjectSettings.globalize_path("res://shots")
+	var sub := OS.get_environment("CROWN_SHOTS_DIR")
+	if sub == "":
+		sub = "shots"
+	var dir := ProjectSettings.globalize_path("res://" + sub)
 	DirAccess.make_dir_recursive_absolute(dir)
 	var err := img.save_png(dir.path_join(shot_name + ".png"))
 	print("SHOT ", shot_name, " err=", err)
