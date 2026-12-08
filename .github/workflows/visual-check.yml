@@ -76,6 +76,7 @@ jobs:
         env:
           CROWN_SHOTS: "1"
           CROWN_SHOTS_DIR: "shots_phone"
+          CROWN_FAKE_INSETS: "96,34"
           LIBGL_ALWAYS_SOFTWARE: "1"
           GALLIUM_DRIVER: llvmpipe
         run: |

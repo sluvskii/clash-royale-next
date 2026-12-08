@@ -37,6 +37,11 @@ var end_title: Label
 var end_sub: Label
 var end_crown_row: HBoxContainer
 var selected_index: int = -1
+var top_inset: float = 0.0
+var bottom_inset: float = 0.0
+var bottom_box: VBoxContainer
+var _base_top := 12.0
+var _base_bottom := -14.0
 
 func _ready() -> void:
 	layer = 10
@@ -54,6 +59,8 @@ func _ready() -> void:
 	_build_bottom()
 	_build_menu()
 	_build_end()
+	_apply_safe_area()
+	get_viewport().size_changed.connect(_apply_safe_area)
 
 # ================================================================== стили
 
@@ -187,6 +194,7 @@ func _build_bottom() -> void:
 	bottom.add_theme_constant_override("separation", 8)
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	game_root.add_child(bottom)
+	bottom_box = bottom
 
 	next_label = _label("Далее: —", 18, Color(0.78, 0.84, 1.0), 6)
 	next_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -569,3 +577,36 @@ func show_end(won: bool, player_crowns_count: int, draw: bool = false) -> void:
 	var t := create_tween()
 	end_title.scale = Vector2(0.6, 0.6)
 	t.tween_property(end_title, "scale", Vector2(1.0, 1.0), 0.45).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+# ================================================================== safe area
+
+## Отодвигаем HUD от «чубчика» (Dynamic Island) и индикатора «домой».
+func _apply_safe_area() -> void:
+	var vp := get_viewport().get_visible_rect().size
+	var win := DisplayServer.window_get_size()
+	var k := 1.0
+	if win.x > 0 and win.y > 0:
+		k = vp.x / float(win.x)
+	var top := 0.0
+	var bot := 0.0
+	var fake := OS.get_environment("CROWN_FAKE_INSETS")
+	if fake != "":
+		var parts := fake.split(",")
+		if parts.size() == 2:
+			top = float(parts[0])
+			bot = float(parts[1])
+	else:
+		var safe := DisplayServer.get_display_safe_area()
+		if safe.size.y > 0:
+			top = float(safe.position.y) * k
+			bot = float(win.y - (safe.position.y + safe.size.y)) * k
+	top_inset = clampf(top, 0.0, 160.0)
+	bottom_inset = clampf(bot, 0.0, 80.0)
+	if top_bar != null:
+		top_bar.offset_top = _base_top + top_inset
+		top_bar.offset_bottom = 86.0 + top_inset
+	if hint_pill != null:
+		hint_pill.offset_top = 92.0 + top_inset
+		hint_pill.offset_bottom = 140.0 + top_inset
+	if bottom_box != null:
+		bottom_box.offset_bottom = _base_bottom - bottom_inset

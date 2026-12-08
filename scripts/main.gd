@@ -50,6 +50,7 @@ func _ready() -> void:
 	hud.restart_pressed.connect(_start_match)
 	hud.card_selected.connect(_on_card_selected)
 	_build_deploy_zone()
+	_fit_camera()
 	hud.show_menu()
 	if OS.get_environment("CROWN_SHOTS") != "":
 		_debug_capture()
@@ -113,6 +114,12 @@ func _fit_camera() -> void:
 	var vp := get_viewport().get_visible_rect().size
 	var aspect := vp.x / maxf(vp.y, 1.0)
 	camera.size = clampf(maxf(34.5, 18.8 / maxf(aspect, 0.2)), 34.5, 48.0)
+	# компенсируем «съеденное» safe area, чтобы арена осталась по центру свободной зоны
+	var shift_px := 0.0
+	if hud != null:
+		shift_px = (hud.top_inset - hud.bottom_inset) * 0.5
+	var units := shift_px * camera.size / maxf(vp.y, 1.0)
+	camera.position = Vector3(0, 26, 16.2) + camera.basis.y * units
 
 func _build_deploy_zone() -> void:
 	var plane := PlaneMesh.new()
